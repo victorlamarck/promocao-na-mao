@@ -67,9 +67,11 @@ app ou no site:
   onde o app ainda não existe.
 
 Hoje: o **dev** tem a Play Store e a digital da chave de debug desta máquina (o APK dev feito aqui
-abre os links do site dev). O **prod** fica vazio até o app estar na loja. Na publicação, preencher
-`PLAY_STORE_URL` e `ANDROID_SHA256` com a digital da chave de publicação (ou a da Play App Signing,
-no Play Console). O iPhone (Universal Links e `APP_STORE_URL`) depende da conta Apple.
+abre os links do site dev). O **prod** tem as duas lojas (30/11/2026): `PLAY_STORE_URL` =
+`https://play.google.com/store/apps/details?id=br.com.promocaonamao.app`, `APP_STORE_URL` = a página da App Store
+(id 6831775636) e `ANDROID_SHA256` com as digitais da chave de publicação e da Play App Signing. Os valores ficam no
+`app/config/prod.json` (fora do git), que vira o secret `APP_CONFIG_PROD` pelo `cadastrar-secrets.ps1` da pasta
+controladora; o site só muda no próximo build depois de atualizar o secret.
 
 ## Selo de validade
 
