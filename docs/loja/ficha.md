@@ -2,7 +2,7 @@
 
 Texto pronto para colar no Play Console (*Crescimento → Presença na loja → Ficha principal da loja*).
 Idioma: português (Brasil). Contagens feitas com `node` (caracteres Unicode, como o Play conta).
-Escrito em 20/10/2026 e revisado em 21/10 (Mart Minas, avisos, sinal fraco). Se o app mudar (comparação de preços, AdMob),
+Escrito em 20/10/2026 e revisado em 21/10 (avisos, sinal fraco) e em 30/11 (sem o Mart Minas, que ainda não está no ar; volta à lista quando entrar). Se o app mudar (comparação de preços, AdMob),
 revise a descrição, a classificação e o [seguranca-dos-dados.md](seguranca-dos-dados.md).
 
 ## Nome do app (máx. 30)
@@ -30,12 +30,11 @@ MERCADOS QUE JÁ ESTÃO NO APP
 • Atacadão
 • Big Mais
 • Coelho Diniz
-• Mart Minas
 • Supermercados BH
 Outras redes da cidade vão entrar aos poucos. Sentiu falta de algum mercado? Toque em "Sugerir mercado" e conte pra gente.
 
 BUSQUE PELO PRODUTO
-Digite "arroz", "café" ou "sabão em pó" e veja as ofertas desse produto em todos os encartes de uma vez. Dá para filtrar por mercado e ordenar os resultados. O app mostra o preço, o preço antigo ("Antes R$ 24,90"), o preço por quilo ou por unidade e o preço de clube quando o mercado tem (por exemplo, "com bigmais+", "com Mart Mais" ou "com app Meu Atacadão").
+Digite "arroz", "café" ou "sabão em pó" e veja as ofertas desse produto em todos os encartes de uma vez. Dá para filtrar por mercado e ordenar os resultados. O app mostra o preço, o preço antigo ("Antes R$ 24,90"), o preço por quilo ou por unidade e o preço de clube quando o mercado tem (por exemplo, "com bigmais+" ou "com app Meu Atacadão").
 
 OFERTAS DE HOJE, COM VALIDADE
 Mostramos só as ofertas que valem hoje. Cada oferta diz até quando vale ("Vale até terça, 03/11"), e o app avisa quando ela vence hoje ou amanhã. Os encartes são conferidos e atualizados pela nossa equipe a cada novo folheto.
@@ -77,7 +76,7 @@ Dúvidas, sugestões ou quer anunciar? Escreva para oi.promocaonamao@gmail.com.
 ```
 <!-- fim da descrição -->
 
-**3773 caracteres** (de 4000).
+**3743 caracteres** (de 4000).
 
 Antes de publicar, confira com o dev:
 - "conferidos e atualizados pela nossa equipe a cada novo folheto" — hoje a coleta é manual pelo dev
