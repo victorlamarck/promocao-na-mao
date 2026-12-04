@@ -98,6 +98,12 @@ void main() {
     expect(cond('leve 12 pague 11').atacado, isFalse);
     expect(cond('leve 12 pague 11').condicaoCurta, 'leve 12 pague 11');
     expect(cond(null).atacado, isFalse);
+    // Boa do Dia do Atacadão: sem preço; "preço não impresso no encarte" não aparece (a tela diz "Preço só na loja")
+    const boa = 'Boa do Dia: só sexta 04/12/26; preço não impresso no encarte';
+    expect(cond(boa).condicaoCurta, 'Boa do Dia: só sexta 04/12/26');
+    expect(cond(boa).condicaoTexto, 'Boa do Dia: só sexta 04/12/26');
+    expect(cond('preço não impresso no encarte').condicaoTexto, isNull);
+    expect(cond('$atac; leve 12 pague 11').condicaoTexto, '$atac; leve 12 pague 11');
     expect(com([]).produtoCodigo, isNull);
   });
 

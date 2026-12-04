@@ -1,7 +1,7 @@
 // Card de uma oferta. Renderizado no build (páginas estáticas) e no navegador (busca).
 // O "Adicionar" não tem lógica aqui: scripts/adicionar.ts atende todos os cards da página
 // pelo data-oferta, assim o card não precisa virar componente interativo.
-import { reais, diaMes, porUnidade, nomeDaOferta, tamanho, mercado, atacado, condicaoCurta, iconeDaCategoria, type Oferta } from '../lib/formato';
+import { reais, diaMes, porUnidade, nomeDaOferta, tamanho, mercado, atacado, condicaoCurta, condicaoTexto, iconeDaCategoria, type Oferta } from '../lib/formato';
 import Vence from './Vence';
 import { fotosUrl } from '../lib/config';
 
@@ -13,7 +13,7 @@ export default function CardOferta({ o, mostrarMercado = true, principal = false
   const nome = nomeDaOferta(o);
   const m = mercado(o.rede_slug);
   // na página da oferta (principal) a condição vai inteira, com o "vale na compra em quantidade" do atacado
-  const condicao = principal ? o.condicao : condicaoCurta(o);
+  const condicao = principal ? condicaoTexto(o) : condicaoCurta(o);
   // preço do clube mais baixo: ele vira o preço grande e a etiqueta mostra o preço sem o clube
   const clubeMenor = o.preco_clube != null && (o.preco == null || o.preco_clube < o.preco);
   const valor = clubeMenor ? o.preco_clube : o.preco;
@@ -41,8 +41,10 @@ export default function CardOferta({ o, mostrarMercado = true, principal = false
       </div>
       {principal ? <h1 class="card-titulo">{nome}</h1> : <h3><a class="card-link" href={`/oferta/${o.id}/`}>{nome}</a></h3>}
       <span class="card-preco">
-        <span class="preco" style={valor == null ? { fontSize: '16px' } : undefined}>{valor == null ? 'Preço no mercado' : reais(valor)}</span>
+        <span class="preco" style={valor == null ? { fontSize: '16px' } : undefined}>{valor == null ? 'Preço só na loja' : reais(valor)}</span>
       </span>
+      {/* sem preço (o Boa do Dia do Atacadão não traz): dizer por quê, para não parecer erro do site */}
+      {principal && valor == null && <span class="suave">O mercado não divulgou o preço desta oferta. Confira na loja.</span>}
       {/* "R$ 162,56 o kg": compara o pacote com o vendido a peso */}
       {unidade && <span class="suave">{unidade}</span>}
       {o.preco_clube != null && (clubeMenor

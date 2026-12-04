@@ -370,7 +370,7 @@ class CardOferta extends StatelessWidget {
     // o R$/kg do banco já é o do preço mais baixo (o mesmo do preço grande)
     final unidade = porUnidade(o.porUnidadeValor, o.porUnidadeTipo, preco: valor);
     final tamanho = o.tamanho;
-    final preco = valor == null ? 'preço no mercado' : reais(valor);
+    final preco = valor == null ? 'preço só na loja' : reais(valor);
     final etiquetaClube = o.precoClube == null
         ? null
         : clubeMenor
@@ -417,7 +417,7 @@ class CardOferta extends StatelessWidget {
                     maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, height: 1.25)),
                 // Wrap: no card estreito, o "antes" desce para a linha de baixo
                 Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 6, children: [
-                  Text(valor == null ? 'Preço no mercado' : reais(valor), style: fredoka(valor == null ? 15 : 20, cor: context.corPreco)),
+                  Text(valor == null ? 'Preço só na loja' : reais(valor), style: fredoka(valor == null ? 15 : 20, cor: context.corPreco)),
                   if (o.precoDe != null)
                     Text(reais(o.precoDe!),
                         style: TextStyle(fontSize: 12, color: c.onSurfaceVariant, decoration: TextDecoration.lineThrough)),
