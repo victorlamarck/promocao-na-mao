@@ -1,7 +1,7 @@
 // node --test (Node 24 roda TypeScript direto). Mesmos casos do app/test/logica_test.dart.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reais, valeAte, nomeDaOferta, tamanho, intercalar, distanciaKm, textoDistancia, porUnidade, avisoValidade, hojeEmGV, atualizadoEm, atacado, condicaoCurta, type Oferta } from './formato.ts';
+import { reais, valeAte, nomeDaOferta, tamanho, intercalar, distanciaKm, textoDistancia, porUnidade, avisoValidade, hojeEmGV, atualizadoEm, atacado, condicaoCurta, condicaoTexto, type Oferta } from './formato.ts';
 
 test('atacado: selo e condição curta no card', () => {
   const com = (condicao: string | null) => ({ condicao }) as Oferta;
@@ -92,4 +92,12 @@ test('hojeEmGV usa o fuso de Brasília', () => {
 test('atualizadoEm na hora de GV', () => {
   assert.equal(atualizadoEm('2026-10-21T11:12:00+00:00'), 'Ofertas atualizadas em 21/10 às 08:12');
   assert.equal(atualizadoEm('2026-10-21T02:30:00Z'), 'Ofertas atualizadas em 20/10 às 23:30');
+});
+
+test('Boa do Dia: sem o "preço não impresso no encarte" (a página diz "Preço só na loja")', () => {
+  const com = (condicao: string) => ({ condicao, preco_clube: null }) as Oferta;
+  const boa = 'Boa do Dia: só sexta 04/12/26; preço não impresso no encarte';
+  assert.equal(condicaoCurta(com(boa)), 'Boa do Dia: só sexta 04/12/26');
+  assert.equal(condicaoTexto(com(boa)), 'Boa do Dia: só sexta 04/12/26');
+  assert.equal(condicaoTexto(com('preço não impresso no encarte')), null);
 });

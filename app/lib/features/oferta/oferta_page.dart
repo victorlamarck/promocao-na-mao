@@ -166,8 +166,11 @@ class _Detalhe extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
               const Expanded(child: Text('Preço para todos')),
-              Text(o.preco == null ? 'Preço no mercado' : reais(o.preco!), style: fredoka(o.preco == null ? 18 : 32, cor: context.corPreco)),
+              Text(o.preco == null ? 'Preço só na loja' : reais(o.preco!), style: fredoka(o.preco == null ? 18 : 32, cor: context.corPreco)),
             ]),
+            // sem preço (o Boa do Dia do Atacadão não traz): dizer por quê, para não parecer erro do app
+            if (o.preco == null && o.precoClube == null)
+              Text('O mercado não divulgou o preço desta oferta. Confira na loja.', style: secundario),
             if (porKg != null && o.precoClube == null) Align(alignment: Alignment.centerRight, child: Text(porKg, style: secundario)),
             if (o.precoDe != null)
               Text.rich(TextSpan(style: secundario, children: [
@@ -182,9 +185,9 @@ class _Detalhe extends StatelessWidget {
               ]),
               if (porKg != null) Align(alignment: Alignment.centerRight, child: Text(porKg, style: secundario)),
             ],
-            if (o.condicao != null) ...[
+            if (o.condicaoTexto case final condicao?) ...[
               const SizedBox(height: 8),
-              Etiqueta(o.condicao!, cor: c.onTertiaryContainer, fundo: c.tertiaryContainer),
+              Etiqueta(condicao, cor: c.onTertiaryContainer, fundo: c.tertiaryContainer),
             ],
           ]),
         ),

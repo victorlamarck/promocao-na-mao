@@ -19,10 +19,10 @@ export async function getStaticPaths() {
 const { o, outras } = Astro.props;
 const nome = nomeDaOferta(o);
 const m = mercado(o.rede_slug);
-const preco = o.preco == null ? 'preço no mercado' : reais(o.preco);
+const preco = o.preco == null ? 'preço só na loja' : reais(o.preco);
 const doCatalogo = o.itens.some((i) => i.produto_id != null); // gráfico e sino do app só existem para produto do catálogo
 const url = new URL(Astro.url.pathname, Astro.site).href;
-// dados estruturados para o Google (schema.org): sem preço ("preço no mercado") a oferta sai sem price;
+// dados estruturados para o Google (schema.org): sem preço ("preço só na loja") a oferta sai sem price;
 // o texto vem do encarte, por isso o "<" vira \u003c (um "</script>" no nome não fecha a tag)
 const ld = {
   '@context': 'https://schema.org', '@type': 'Product', name: nome, url,

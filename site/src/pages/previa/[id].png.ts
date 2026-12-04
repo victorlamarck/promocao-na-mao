@@ -14,7 +14,7 @@ export async function getStaticPaths() {
       params: { id: String(o.id) },
       props: {
         titulo: nomeDaOferta(o),
-        preco: o.preco == null ? 'Preço no mercado' : reais(o.preco),
+        preco: o.preco == null ? 'Preço só na loja' : reais(o.preco),
         rodape: `${o.rede_nome} · até ${diaMes(o.validade_fim)}`,
       },
     })),

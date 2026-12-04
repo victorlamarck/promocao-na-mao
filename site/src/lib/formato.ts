@@ -24,13 +24,21 @@ export interface Oferta {
 // shortcut: depende do texto da extração; virar coluna na API se outra rede tiver folheto de atacado.
 export const atacado = (o: Oferta) => o.condicao?.startsWith('preço de atacado') ?? false;
 
+/** Partes da condição para mostrar, sem o "preço não impresso no encarte" da extração: a página já diz
+ *  "Preço só na loja" e explica (o Boa do Dia do Atacadão não traz preço). */
+// shortcut: as partes vêm separadas por ";" e com esses começos na extração; se mudar, o card volta a repetir.
+const partesCondicao = (o: Oferta) => (o.condicao ?? '').split(';').map((p) => p.trim())
+  .filter((p) => p && !p.startsWith('preço não impresso'));
+
+/** Condição inteira para a página da oferta (como o `condicaoTexto` do app); null se não sobrar nada. */
+export const condicaoTexto = (o: Oferta) => partesCondicao(o).join('; ') || null;
+
 /** Condição para o card, sem o que ele já mostra: o "preço de atacado: ..." (selo "Preço de atacado") e o
  *  "preço clube: ..." quando há preço de clube (etiqueta "R$ X com bigmais+"). O texto todo fica na página da oferta.
  *  Mesma regra do `condicaoCurta` do app (modelos.dart); null se não sobrar nada. */
-// shortcut: as partes vêm separadas por ";" e com esses começos na extração; se mudar, o card volta a repetir.
 export function condicaoCurta(o: Oferta): string | null {
-  const resto = (o.condicao ?? '').split(';').map((p) => p.trim())
-    .filter((p) => p && !p.startsWith('preço de atacado') && !(o.preco_clube != null && p.startsWith('preço clube')));
+  const resto = partesCondicao(o)
+    .filter((p) => !p.startsWith('preço de atacado') && !(o.preco_clube != null && p.startsWith('preço clube')));
   return resto.join('; ') || null;
 }
 
