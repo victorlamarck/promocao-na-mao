@@ -56,10 +56,10 @@ test('tamanho da embalagem: selo na foto do card (igual ao app)', () => {
   assert.equal(emb([{ quantidade: 1, unidade: 'kg' }], 'kg'), null);
 });
 
-test('anúncio a cada 8 ofertas, nunca sobrando no fim sem 8 antes', () => {
-  const r = intercalar([...Array(17).keys()], ['a', 'b', 'c'], 8);
-  assert.deepEqual(r.map((x) => ('anuncio' in x ? x.anuncio : '.')).join(''), '........a........b.');
-  assert.equal(intercalar([1, 2], ['a'], 8).length, 2);
+test('espaço de anúncio a cada 8 ofertas, nunca sobrando no fim sem 8 antes', () => {
+  const r = intercalar([...Array(17).keys()], 8);
+  assert.deepEqual(r.map((x) => ('espaco' in x ? x.espaco : '.')).join(''), '........0........1.');
+  assert.equal(intercalar([1, 2], 8).length, 2);
 });
 
 test('distância', () => {

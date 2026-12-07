@@ -10,21 +10,16 @@ import '../../core/localizacao.dart';
 import '../../core/modelos.dart';
 import '../../core/tema.dart';
 import '../../core/widgets.dart';
-import '../anuncios/anuncios.dart';
-import '../anuncios/espaco_anuncio.dart';
 
 final _db = Supabase.instance.client;
 
 /// Mercados com ofertas válidas hoje, do mais perto ao mais longe (sem localização: ordem alfabética).
-/// O destaque pago vai primeiro, com selo.
-Future<(List<Rede>, Map<int, double>, int?)> mercadosOrdenados({bool pedirLocalizacao = true}) async {
+/// Nunca há mercado patrocinado em primeiro (docs/design.md, "Anúncios"): a ordem é só a distância.
+Future<(List<Rede>, Map<int, double>)> mercadosOrdenados({bool pedirLocalizacao = true}) async {
   final redes = (await comCache('redes', () => _db.from('rede_com_ofertas').select().order('nome'))).map(Rede.fromJson).toList();
   final distancias = await distanciaPorRede(pedir: pedirLocalizacao);
-  final destaque = await anunciosDoFormato('mercado_destaque').catchError((_) => <Anuncio>[]); // sem internet: sem destaque
-  final id = destaque.isEmpty ? null : destaque.first.redeId;
-  double ordem(Rede r) => r.id == id ? -1 : distancias[r.id] ?? 0;
-  if (distancias.isNotEmpty || id != null) redes.sort((a, b) => ordem(a).compareTo(ordem(b)));
-  return (redes, distancias, id);
+  if (distancias.isNotEmpty) redes.sort((a, b) => (distancias[a.id] ?? 0).compareTo(distancias[b.id] ?? 0));
+  return (redes, distancias);
 }
 
 /// Aba Mercados (tela 3 do protótipo).
@@ -46,12 +41,12 @@ class _MercadosPageState extends State<MercadosPage> {
           builder: (context, s) {
             if (s.hasError) return Erro(onTentar: () => setState(() { _dados = mercadosOrdenados(); }));
             if (!s.hasData) return const Center(child: CircularProgressIndicator());
-            final (redes, distancias, destaque) = s.data!;
+            final (redes, distancias) = s.data!;
             return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
               Text(distancias.isEmpty ? 'Ative a localização para ver os mais perto de você' : 'Do mais perto ao mais longe de você',
                   style: TextStyle(fontSize: 14, color: context.cores.onSurfaceVariant)),
               const SizedBox(height: 12),
-              for (final r in redes) ...[CardMercado(r, distancia: distancias[r.id], patrocinado: r.id == destaque), const SizedBox(height: 8)],
+              for (final r in redes) ...[CardMercado(r, distancia: distancias[r.id]), const SizedBox(height: 8)],
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -72,10 +67,9 @@ class _MercadosPageState extends State<MercadosPage> {
 
 /// Linha de um mercado: sigla, nome, distância, validade do encarte, clube.
 class CardMercado extends StatelessWidget {
-  const CardMercado(this.rede, {super.key, this.distancia, this.patrocinado = false});
+  const CardMercado(this.rede, {super.key, this.distancia});
   final Rede rede;
   final double? distancia;
-  final bool patrocinado;
 
   @override
   Widget build(BuildContext context) {
@@ -90,10 +84,7 @@ class CardMercado extends StatelessWidget {
             AvatarMercado(rede.slug),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
-                Row(spacing: 8, children: [
-                  Flexible(child: Text(rede.nome, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
-                  if (patrocinado) const SeloAnuncio(texto: 'Patrocinado'),
-                ]),
+                Text(rede.nome, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 Text.rich(TextSpan(style: TextStyle(fontSize: 14, color: context.cores.onSurfaceVariant), children: [
                   if (distancia != null)
                     TextSpan(text: '${textoDistancia(distancia!)} · ', style: TextStyle(fontWeight: FontWeight.w800, color: context.cores.onSurface)),

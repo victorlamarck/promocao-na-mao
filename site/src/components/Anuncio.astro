@@ -1,36 +1,70 @@
 ---
-// Anúncio vendido pelo dev (tabela anuncio) ou, sem anúncio, o convite "Anuncie aqui".
-// Regras (docs/design.md): sempre com selo ("Patrocinado" no vendido, como no app), nunca cobre preço/validade,
-// máx. 1 a cada 8 ofertas. Imagem quadrada; título em até 2 linhas e texto em até 3 (Guia do Anunciante).
+// Um espaço de anúncio (docs/design.md, "Anúncios"). Sai no HTML com o "Anuncie aqui" (a vez do Google: sem AdSense,
+// o convite) e, num <template>, os anúncios vendidos do formato; o script decide na hora qual mostrar (10/90,
+// lib/anuncios-navegador.ts) e conta vistos e cliques. Supermercado não anuncia.
+// Vendido: a arte larga do anunciante (1200×370, Guia do Anunciante) com o selo "Patrocinado" e o botão da ação por
+// cima; sem arte, o título e o texto. O cupom vem numa faixa embaixo. Sempre com selo, nunca cobre preço/validade.
 import type { Anuncio } from '../lib/dados';
 import { contatoAnuncie } from '../lib/config';
 import { diaMes } from '../lib/formato';
+import { botaoDaAcao, linkDoAnuncio } from '../lib/anuncios';
 
-interface Props { anuncio?: Anuncio; faixa?: boolean }
-const { anuncio, faixa = false } = Astro.props;
+interface Props {
+  /** feed: no meio das ofertas; banner: faixa no fim da página. */
+  formato: 'feed' | 'banner';
+  vendidos: Anuncio[];
+  /** Dentro da grade de ofertas: ocupa a linha inteira. */
+  naGrade?: boolean;
+}
+const { formato, vendidos, naGrade = false } = Astro.props;
+const doFormato = vendidos.filter((a) => a.formato === formato);
 ---
-{anuncio ? (
-  <a class:list={['anuncio', { 'anuncio-faixa': faixa }]} href={anuncio.link_url ?? undefined} rel="sponsored noopener" target="_blank">
-    <span class="selo">Patrocinado</span>
-    {anuncio.imagem_url && <img src={anuncio.imagem_url} alt="" loading="lazy">}
-    <strong class="anuncio-linhas" style="--linhas: 2">{anuncio.titulo}</strong>
-    {anuncio.texto && <span class="suave anuncio-linhas" style="--linhas: 3">{anuncio.texto}</span>}
-    {(anuncio.cupom_codigo || anuncio.cupom_regra) && (
-      <span class="cupom">
-        {anuncio.cupom_codigo && <strong>Cupom {anuncio.cupom_codigo}</strong>}
-        <span>{[anuncio.cupom_regra, `até ${diaMes(anuncio.fim)}`].filter(Boolean).join(' · ')}</span>
-      </span>
-    )}
-  </a>
-) : (
-  <a class:list={['anuncio', { 'anuncio-faixa': faixa }]} href={contatoAnuncie} rel="noopener" target={contatoAnuncie.startsWith('http') ? '_blank' : undefined}>
+<div class:list={['espaco-anuncio', { 'na-grade': naGrade }]}>
+  <a class="anuncio anuncio-faixa" data-anuncie href={contatoAnuncie} rel="noopener" target={contatoAnuncie.startsWith('http') ? '_blank' : undefined}>
     <span class="selo">Anúncio</span>
     <span class="suave" style="flex: 1 1 240px">Seu comércio aqui, para quem está montando a lista de compras em GV.</span>
     <strong class="verde">Anuncie aqui</strong>
   </a>
-)}
+  <template>
+    {doFormato.map((a) => {
+      const link = linkDoAnuncio(a.link_url);
+      const botao = botaoDaAcao(a.acao);
+      return (
+        <div class="vendido" data-id={a.id}>
+          <a class="arte" href={link} rel="sponsored noopener" target="_blank"
+            aria-label={['Patrocinado', a.titulo, a.texto, link && botao].filter(Boolean).join('. ')}>
+            <span class="arte-texto"><strong>{a.titulo}</strong>{a.texto && <span class="suave">{a.texto}</span>}</span>
+            {a.imagem_url && <img src={a.imagem_url} alt="" loading="lazy" />}
+            <span class="selo">Patrocinado</span>
+            {link && <span class="arte-botao">{botao}</span>}
+          </a>
+          {(a.cupom_codigo || a.cupom_regra) && (
+            <span class="cupom">
+              {a.cupom_codigo && <strong>Cupom {a.cupom_codigo}</strong>}
+              <span>{[a.cupom_regra, `até ${diaMes(a.fim)}`].filter(Boolean).join(' · ')}</span>
+            </span>
+          )}
+        </div>
+      );
+    })}
+  </template>
+</div>
+
+<script>
+  import { iniciarAnuncios } from '../lib/anuncios-navegador';
+  iniciarAnuncios();
+</script>
 
 <style>
+  .na-grade { grid-column: 1 / -1; }
+  .vendido { display: flex; flex-direction: column; gap: 6px; }
+  /* a arte no tamanho do Guia do Anunciante (1200×370); no computador para em 720 px de largura */
+  .arte { position: relative; display: block; width: 100%; max-width: 720px; aspect-ratio: 1200 / 370; border-radius: 16px; overflow: hidden; border: 1px solid var(--linha); background: var(--branco); color: var(--texto); text-decoration: none; }
+  .arte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .arte-texto { position: absolute; inset: 36px 12px 8px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+  .arte-texto > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arte .selo { position: absolute; top: 8px; left: 8px; }
+  .arte-botao { position: absolute; right: 8px; bottom: 8px; padding: 6px 12px; border-radius: 20px; background: var(--verde); color: var(--branco); font-size: 14px; font-weight: 700; }
   /* cupom do comércio local (como no app): código, regra e validade */
-  .cupom { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--verde); background: var(--verde-claro); color: var(--verde-escuro); font-size: 14px; user-select: text; }
+  .cupom { display: flex; flex-direction: column; gap: 2px; max-width: 720px; padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--verde); background: var(--verde-claro); color: var(--verde-escuro); font-size: 14px; user-select: text; }
 </style>

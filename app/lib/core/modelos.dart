@@ -167,8 +167,9 @@ class Anuncio {
         titulo = j['titulo'] as String,
         texto = j['texto'] as String?,
         imagemUrl = j['imagem_url'] as String?,
+        // link pronto, montado pelo banco a partir da ação (migration 32 do privado): WhatsApp, Instagram, site, mapa, ligar
         linkUrl = j['link_url'] as String?,
-        redeId = j['rede_id'] as int?,
+        acao = j['acao'] as String?,
         // cupom do comércio local (migration 30 do privado); vale até o fim do anúncio
         cupomCodigo = j['cupom_codigo'] as String?,
         cupomRegra = j['cupom_regra'] as String?,
@@ -176,7 +177,6 @@ class Anuncio {
 
   final int id;
   final String formato, titulo;
-  final String? texto, imagemUrl, linkUrl, cupomCodigo, cupomRegra;
-  final int? redeId;
+  final String? texto, imagemUrl, linkUrl, acao, cupomCodigo, cupomRegra;
   final DateTime? fim;
 }

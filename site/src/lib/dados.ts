@@ -6,7 +6,9 @@ import type { Oferta } from './formato';
 export interface Rede { id: number; nome: string; slug: string; ofertas: number; ate: string; lojas: number; atualizado_em: string }
 export interface Loja { rede_id: number; nome: string | null; lat: number | null; lng: number | null }
 export interface Anuncio {
-  id: number; formato: string; titulo: string; texto: string | null; imagem_url: string | null; link_url: string | null; rede_id: number | null;
+  id: number; formato: string; titulo: string; texto: string | null; imagem_url: string | null;
+  /** link pronto, montado pelo banco a partir da ação (migration 32 do privado) */
+  link_url: string | null; acao: string | null;
   /** cupom do comércio local (migration 30 do privado); vale até o fim do anúncio */
   cupom_codigo: string | null; cupom_regra: string | null; fim: string;
 }
@@ -22,7 +24,7 @@ export function dados() {
       lerTudo<Oferta>('oferta_lista', `select=${colunas}&order=id.desc`),
       lerTudo<Rede>('rede_com_ofertas', 'select=*&order=nome'),
       lerTudo<Loja>('loja', 'select=rede_id,nome,lat,lng&lat=not.is.null'),
-      lerTudo<Anuncio>('anuncio_vigente', 'select=id,formato,titulo,texto,imagem_url,link_url,rede_id,cupom_codigo,cupom_regra,fim&order=id'),
+      lerTudo<Anuncio>('anuncio_vigente', 'select=id,formato,titulo,texto,imagem_url,link_url,acao,cupom_codigo,cupom_regra,fim&order=id'),
       // ids das ofertas da Início, no rodízio entre mercados do banco (a mesma ordem do app)
       lerTudo<{ id: number }>('oferta_inicio', 'select=id&order=ordem&limit=24'),
     ]);

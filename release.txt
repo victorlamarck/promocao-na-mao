@@ -1,1 +1,3 @@
-- Oferta sem preço divulgado agora diz “Preço só na loja” e explica por quê
+- Anúncios de comércios de GV com botão para chamar no WhatsApp, ver o Instagram, o site, o mapa ou ligar
+- Os anúncios do Google ficaram com a cara do app
+- Mercados aparecem só pela distância, sem destaque pago

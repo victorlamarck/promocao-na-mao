@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:promocao_na_mao/core/analytics.dart';
 import 'package:promocao_na_mao/core/avaliacao.dart';
@@ -107,15 +108,68 @@ void main() {
     expect(com([]).produtoCodigo, isNull);
   });
 
-  test('1 anúncio a cada 8 ofertas, revezando os vendidos', () {
+  test('1 espaço de anúncio a cada 8 ofertas, numerados', () {
     final ofertas = List.generate(20, oferta);
-    final lista = intercalar(ofertas, [anuncio(1), anuncio(2)]);
-    final espacos = lista.whereType<EspacoAnuncio>().toList();
-    expect(espacos.length, 2);
-    expect(lista[8], isA<EspacoAnuncio>());
-    expect(espacos.map((e) => e.anuncio!.id), [1, 2]);
-    expect(intercalar(ofertas.sublist(0, 7), [anuncio(1)]).whereType<EspacoAnuncio>(), isEmpty);
-    expect(intercalar(ofertas, []).whereType<EspacoAnuncio>().first.anuncio, isNull); // → AdSense / "Anuncie aqui"
+    final espacos = intercalar(ofertas).whereType<EspacoAnuncio>().toList();
+    expect(intercalar(ofertas)[8], isA<EspacoAnuncio>());
+    expect(espacos.map((e) => e.numero), [0, 1]);
+    expect(intercalar(ofertas.sublist(0, 7)).whereType<EspacoAnuncio>(), isEmpty);
+  });
+
+  test('10/90: exatamente 1 a cada 10 espaços é vendido, revezando, só do formato', () {
+    final vendidos = [anuncio(1), anuncio(2), Anuncio.fromJson({'id': 3, 'formato': 'banner', 'titulo': 'B'})];
+    final r = Rodizio(0);
+    final feed = [for (var i = 0; i < 30; i++) r.decidir('feed', vendidos)?.id];
+    expect(feed.where((id) => id != null), [1, 2, 1]); // espaços 1, 11 e 21: revezando os dois do feed
+    expect(feed[0], 1);
+    expect(feed.sublist(1, 10), everyElement(isNull)); // os 9 do Google
+    // começo sorteado no meio: o vendido cai no 4º espaço (o contador anda de 7 para 10)
+    final r2 = Rodizio(7);
+    expect([for (var i = 0; i < 4; i++) r2.decidir('banner', vendidos)?.id], [null, null, null, 3]);
+    // vez do vendido sem nenhum do formato: vai para o Google
+    expect(Rodizio(0).decidir('banner', [anuncio(1)]), isNull);
+    expect(Rodizio(0).decidir('feed', []), isNull);
+  });
+
+  test('ação do anúncio: texto do botão e links aceitos', () {
+    expect(botaoDaAcao('whatsapp').$1, 'Chamar no WhatsApp');
+    expect(botaoDaAcao('mapa').$1, 'Como chegar');
+    expect(botaoDaAcao(null).$1, 'Saiba mais'); // anúncio antigo, sem ação
+    expect(linkDoAnuncio('https://wa.me/5533999999999'), isNotNull);
+    expect(linkDoAnuncio('tel:+553332710000'), isNotNull);
+    expect(linkDoAnuncio('tel:*#06#'), isNull);
+    expect(linkDoAnuncio('javascript:alert(1)'), isNull);
+    expect(linkDoAnuncio('http://padaria.com.br'), isNull);
+    expect(linkDoAnuncio(null), isNull);
+  });
+
+  test('contagem dos anúncios: junta, manda a cada 30 s e guarda se falhar', () {
+    fakeAsync((tempo) {
+      final enviados = <List<Map<String, Object?>>>[];
+      var falhar = true;
+      final c = ContagemAnuncios((itens) async {
+        if (falhar) throw Exception('sem internet');
+        enviados.add(itens);
+      });
+      c.visto(1);
+      c.visto(1);
+      c.clique(1);
+      c.clique(null); // "Anuncie aqui"
+      tempo.elapse(const Duration(seconds: 29));
+      expect(enviados, isEmpty); // ainda juntando
+      tempo.elapse(const Duration(seconds: 1)); // 1ª tentativa falha: guarda
+      falhar = false;
+      c.visto(2);
+      tempo.elapse(ContagemAnuncios.espera);
+      expect(enviados, hasLength(1));
+      expect(enviados.single, unorderedEquals([
+        {'anuncio': 1, 'vistos': 2, 'cliques': 1},
+        {'anuncio': null, 'vistos': 0, 'cliques': 1},
+        {'anuncio': 2, 'vistos': 1, 'cliques': 0},
+      ]));
+      tempo.elapse(const Duration(minutes: 5));
+      expect(enviados, hasLength(1)); // nada novo, nada enviado
+    });
   });
 
   test('avaliação: nunca na 1ª abertura e no máximo 1 vez a cada 90 dias', () {

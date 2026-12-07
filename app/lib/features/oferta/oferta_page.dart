@@ -33,7 +33,7 @@ class _OfertaPageState extends State<OfertaPage> {
   late Oferta? _o = widget.oferta;
   var _venceu = false, _erro = false, _bannerPronto = false;
   List<String>? _lojas; // null = ainda chegando
-  Anuncio? _banner;
+  final _espacos = EspacosDaTela('banner', 'oferta');
   var _comparacao = const Comparacao.vazia();
 
   @override
@@ -59,10 +59,8 @@ class _OfertaPageState extends State<OfertaPage> {
       if (o != null && widget.oferta == null) _carregarLojas(o);
     }, onError: (_) => _mudar(() => _erro = _o == null)); // sem internet: fica a do card, se tiver
     if (widget.oferta case final o?) _carregarLojas(o);
-    anunciosDoFormato('banner').then((b) => _mudar(() {
-          _banner = b.isEmpty ? null : b[widget.id % b.length];
-          _bannerPronto = true;
-        }), onError: (_) => _mudar(() => _bannerPronto = true));
+    // o espaço só aparece depois de ler os anúncios vendidos (na memória por 30 min): o 10/90 decide com eles
+    carregarVendidos().whenComplete(() => _mudar(() => _bannerPronto = true));
     _db.rpc('comparar_oferta', params: {'oferta_id': widget.id}).then(
         (r) => _mudar(() => _comparacao = Comparacao.fromJson(r as Map<String, dynamic>)), onError: (_) {});
   }
@@ -120,7 +118,7 @@ class _OfertaPageState extends State<OfertaPage> {
             _carregar();
           }),
         null => const Center(child: CircularProgressIndicator()),
-        final o => _Detalhe(o, _lojas ?? const [], _bannerPronto ? EspacoAnuncioView(anuncio: _banner, espaco: 'oferta') : null, _comparacao),
+        final o => _Detalhe(o, _lojas ?? const [], _bannerPronto ? _espacos.espacoNumero(0) : null, _comparacao),
       },
     );
   }
@@ -130,7 +128,7 @@ class _Detalhe extends StatelessWidget {
   const _Detalhe(this.o, this.lojas, this.banner, this.comparacao);
   final Oferta o;
   final List<String> lojas;
-  final Widget? banner; // o banco ainda não disse qual: nada, para não pedir um do AdMob à toa
+  final Widget? banner; // os anúncios vendidos ainda não chegaram: nada, para não pedir um do AdMob à toa
   final Comparacao comparacao;
 
   @override

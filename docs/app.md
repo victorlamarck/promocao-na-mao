@@ -120,11 +120,11 @@ lib/
     rotas.dart               go_router + 4 abas
   features/
     inicio/                  Sua lista, anotar item, mercados perto, ofertas de hoje (+ anúncio a cada 8)
-    busca/                   buscar_ofertas, Filtros (vários mercados, esconder atacado), ordem (menor preço, R$/kg), patrocinado
-    mercado/                 Mercados (distância, destaque pago) e Mercado (categorias, banner)
+    busca/                   buscar_ofertas, Filtros (vários mercados, esconder atacado), ordem (menor preço, R$/kg)
+    mercado/                 Mercados (distância) e Mercado (categorias, anúncio a cada 8)
     oferta/                  detalhe + "Adicionar à lista" fixo
     lista/                   Lista (estado + tempo real), Minha lista, compartilhar, lista recebida
-    anuncios/                vendidos (Supabase) → AdSense (web) → "Anuncie aqui"
+    anuncios/                10/90 (Rodizio), vendidos (Supabase) / AdMob nativo / "Anuncie aqui", contagem
 ```
 
 ## Rotas (endereços compartilháveis no web)
@@ -311,8 +311,15 @@ Não precisa de iPhone em **Devices** (o archive já assina com o perfil da App 
 ## Anúncios no app (AdMob)
 
 O AdSense é só para sites; no app, a rede do Google é o **AdMob** (mesmos anunciantes, pagamento junto com o
-AdSense). Ordem de cada espaço (`EspacoAnuncioView`): anúncio vendido pelo dev → bloco do AdMob
-(`features/anuncios/admob.dart`, 320×100, com o selo) → "Anuncie aqui" se o Google não tiver anúncio.
+AdSense). As regras (10/90, tamanho, ação, contagem) estão em `docs/design.md`, "Anúncios". No código:
+- `features/anuncios/anuncios.dart`: o contador do 10/90 (`Rodizio`, um para o app todo), os anúncios vendidos na
+  memória (`carregarVendidos`, no máximo a cada 30 min), o botão da ação e a contagem (`ContagemAnuncios` →
+  `anuncio_registrar`, migration 32 do privado; manda a cada 30 s e quando o app sai da frente).
+- `features/anuncios/espaco_anuncio.dart`: `EspacosDaTela` (no State de cada tela: cada espaço decide quando aparece
+  e guarda), a arte do vendido, o "Anuncie aqui" e a visualização de verdade (`visibility_detector`: metade na tela
+  por 1 s).
+- `features/anuncios/admob.dart`: a vez do Google. Anúncio **nativo** (modelo "small" com as cores do tema) quando
+  há o bloco nativo; senão o banner 320×100; se o Google não tiver anúncio, "Anuncie aqui".
 Android e iPhone; nunca na Lista.
 
 | Onde | Dev | Prod |
@@ -321,6 +328,8 @@ Android e iPhone; nunca na Lista.
 | ID do bloco Android (`ca-app-pub-…/…`) | bloco de teste do Google (`config.dart`) | `ADMOB_BLOCO` no `config/prod.json` (vazio = sem AdMob, só "Anuncie aqui") |
 | ID do app iPhone | ID de teste do Google (fixo no `Info.plist`) | `ADMOB_APP_ID_IOS` no `config/prod.json`; a esteira `ios.yml` grava no `Info.plist` (sem ele, aviso e fica o de teste) |
 | ID do bloco iPhone | bloco de teste do Google (`config.dart`) | `ADMOB_BLOCO_IOS` no `config/prod.json` (vazio = sem AdMob no iPhone) |
+| Bloco **nativo** Android | bloco nativo de teste do Google (`config.dart`) | `ADMOB_NATIVO` no `config/prod.json`; com ele, o banner não é usado (vazio = continua o banner) |
+| Bloco **nativo** iPhone | bloco nativo de teste do Google (`config.dart`) | `ADMOB_NATIVO_IOS` no `config/prod.json` (idem) |
 
 Configurar (dev, uma vez): criar a conta em admob.google.com **com a mesma conta Google do AdSense** (mesmo
 `pub-…`), adicionar o app Android (`br.com.promocaonamao.app`; ligar à ficha da Play quando publicada), criar um
@@ -331,6 +340,10 @@ anúncios de verdade: testar sempre no flavor dev (anúncios de teste).
 iPhone (uma vez): no AdMob, **Apps → Adicionar app → iOS** (ainda não publicado; ligar à App Store depois),
 criar um bloco **Banner**, pôr `ADMOB_APP_ID_IOS` e `ADMOB_BLOCO_IOS` no `config/prod.json` e rodar o
 `cadastrar-secrets.ps1` (atualiza o `APP_CONFIG_PROD`). O `Info.plist` já tem o `SKAdNetworkItems` do Google.
+
+Anúncio nativo (uma vez, Android e iPhone): no AdMob, em cada app, **Blocos de anúncios → Adicionar → Nativo**
+(nome "Feed nativo"), pôr os IDs em `ADMOB_NATIVO` e `ADMOB_NATIVO_IOS` no `config/prod.json` e rodar o
+`cadastrar-secrets.ps1`. O modelo "small" do Google é desenhado pelo próprio plugin (sem código nativo).
 Sem a pergunta de rastreamento (ATT), o iPhone só mostra anúncio não personalizado.
 
 ## Avisos de ofertas novas (push)
@@ -407,7 +420,8 @@ Notifications service (APNs)** → baixar o `.p8` (uma vez só) e anotar o **Key
   | `lista_comparada` | apareceu "Quanto a lista sai em cada mercado" | `mercados` |
   | `aviso_ligado` | ligou um sino | `tipo` (mercado/produto) |
   | `notificacao_aberta` | abriu o app tocando num aviso | `tipo` (mercado/produto) |
-  | `anuncio_visto` / `anuncio_clique` | anúncio vendido apareceu / foi tocado ("quantos viram", para o anunciante) | `anuncio_id`, `espaco` (inicio/mercado/oferta/busca) |
+  | `anuncio_visto` / `anuncio_clique` | anúncio vendido ficou metade na tela por 1 s / foi tocado (o número para o anunciante é o do banco, `anuncio_contagem`) | `anuncio_id`, `espaco` (inicio/mercado/oferta) |
+  | `anuncie_aqui_clique` | tocou em "Anuncie aqui" | `espaco` |
   | `cupom_copiado` | copiou o cupom do anúncio (`cupom_codigo`/`cupom_regra` da `anuncio_vigente`, migration 30 do privado; vale até o `fim`) | `anuncio_id` |
   | `dica_vista` / `dica_usada` | dica de uma vez só na tela da oferta apareceu / a pessoa tocou em "Avisar" nela (`features/oferta/dica.dart`; vista fica guardada como `dica_<id>`) | `dica` (sino/grafico) |
   | `avaliacao_pedida` | o app pediu avaliação na loja (`core/avaliacao.dart`, pacote `in_app_review`): só da 2ª abertura em diante, no máximo 1 vez a cada 90 dias, depois de copiar o link da lista ou ver quanto ela sai em cada mercado. As lojas ainda decidem se a janela aparece | `momento` (compartilhou/comparacao) |

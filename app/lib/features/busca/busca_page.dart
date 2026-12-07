@@ -7,8 +7,6 @@ import '../../core/analytics.dart';
 import '../../core/modelos.dart';
 import '../../core/paginador.dart';
 import '../../core/widgets.dart';
-import '../anuncios/anuncios.dart';
-import '../anuncios/espaco_anuncio.dart';
 
 final _db = Supabase.instance.client;
 
@@ -45,7 +43,8 @@ class _Consulta {
       geracao: geracao + 1);
 }
 
-/// Tela 2 do protótipo: busca por texto (buscar_ofertas), filtros (mercados, sem atacado), patrocinado no topo.
+/// Tela 2 do protótipo: busca por texto (buscar_ofertas), filtros (mercados, sem atacado). Sem patrocinado:
+/// supermercado não anuncia (docs/design.md, "Anúncios").
 /// A página guarda só a barra, o filtro por categoria e a [_Consulta]; os resultados paginam sozinhos.
 class BuscaPage extends StatefulWidget {
   const BuscaPage({super.key, this.termoInicial = ''});
@@ -132,7 +131,7 @@ class _BuscaPageState extends State<BuscaPage> {
       ]);
 }
 
-/// Resultados da [_Consulta]: Filtros e ordem, total, patrocinados, a grade e o "Ver mais". Recomeça quando a
+/// Resultados da [_Consulta]: Filtros e ordem, total, a grade e o "Ver mais". Recomeça quando a
 /// consulta muda; paginar redesenha só aqui.
 class _Resultados extends StatefulWidget {
   const _Resultados(this.consulta, {required this.onFiltros, required this.onOrdem});
@@ -147,7 +146,6 @@ class _Resultados extends StatefulWidget {
 class _ResultadosState extends State<_Resultados> {
   int? _total;
   List<Rede> _redes = [];
-  List<Anuncio> _patrocinados = [];
 
   late final _resultados = Paginador<Oferta>((de, ate) async {
     final k = widget.consulta;
@@ -201,7 +199,6 @@ class _ResultadosState extends State<_Resultados> {
   void _buscar() {
     _resultados.reiniciar();
     _total = null;
-    _patrocinados = [];
     _resultados.proxima(_atualizar);
     final k = widget.consulta;
     _registro?.cancel();
@@ -209,9 +206,6 @@ class _ResultadosState extends State<_Resultados> {
     // sem o termo: a ficha da Play declara a busca como efêmera (docs/loja/seguranca-dos-dados.md, item 4)
     _registro = Timer(const Duration(seconds: 2),
         () => evento('busca', {if (_total != null) 'com_resultado': _total! > 0 ? 'sim' : 'nao'}));
-    anunciosDaBusca(k.termo).then((a) {
-      if (mounted && k.geracao == widget.consulta.geracao) setState(() => _patrocinados = a);
-    }, onError: (_) {});
   }
 
   /// Folha "Filtros": mercados (vários) e esconder atacado. Só vale ao tocar em "Ver ofertas".
@@ -291,8 +285,6 @@ class _ResultadosState extends State<_Resultados> {
           Text(_total == null ? 'Buscando…' : '$_total ${_total == 1 ? 'oferta válida' : 'ofertas válidas'} hoje',
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
-          // no máximo 1 patrocinado por busca (docs/design.md, "Anúncios")
-          for (final a in _patrocinados.take(1)) ...[EspacoAnuncioView(anuncio: a, espaco: 'busca'), const SizedBox(height: 10)],
         ]),
       ),
       SliverPadding(
