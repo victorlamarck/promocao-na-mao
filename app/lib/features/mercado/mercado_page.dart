@@ -71,7 +71,7 @@ class _OfertasDoMercado extends StatefulWidget {
 class _OfertasDoMercadoState extends State<_OfertasDoMercado> {
   List<String> _secoes = [];
   String? _secao; // null = Tudo
-  List<Anuncio> _banners = [];
+  final _espacos = EspacosDaTela('feed', 'mercado');
 
   late final _ofertas = Paginador<Oferta>((de, ate) async {
     var q = _db.from('oferta_lista').select().eq('rede_slug', widget.slug);
@@ -87,7 +87,7 @@ class _OfertasDoMercadoState extends State<_OfertasDoMercado> {
     _ofertas.proxima(_atualizar);
     _db.rpc('secoes_da_rede', params: {'slug': widget.slug}).then(
         (r) => mounted ? setState(() => _secoes = [for (final s in r as List) s['secao'] as String]) : null, onError: (_) {});
-    anunciosDoFormato('banner').then((a) => mounted ? setState(() => _banners = a) : null, onError: (_) {});
+    carregarVendidos();
   }
 
   /// A resposta pode chegar depois de a pessoa sair da tela: setState aí derrubava o app (Crashlytics 0.3.0).
@@ -104,7 +104,7 @@ class _OfertasDoMercadoState extends State<_OfertasDoMercado> {
   @override
   Widget build(BuildContext context) {
     final clube = Mercado.de(widget.slug).clube;
-    final linhas = emPares(intercalar(_ofertas.itens, _banners));
+    final linhas = emPares(intercalar(_ofertas.itens));
     final c = context.cores;
     return SliverMainAxisGroup(slivers: [
       SliverPadding(
@@ -144,7 +144,7 @@ class _OfertasDoMercadoState extends State<_OfertasDoMercado> {
             padding: const EdgeInsets.only(bottom: 10),
             child: switch (linhas[i]) {
               List<Oferta> par => ParDeCards([for (final o in par) CardOferta(o, mostrarMercado: false)]),
-              EspacoAnuncio e => EspacoAnuncioView(anuncio: e.anuncio, espaco: 'mercado', alturaRede: 90),
+              EspacoAnuncio e => _espacos.espacoNumero(e.numero),
               _ => const SizedBox.shrink(),
             },
           ),

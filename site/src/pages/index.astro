@@ -12,8 +12,7 @@ const { ofertas, redes, lojas, anuncios, inicio } = await dados();
 const porId = new Map(ofertas.map((o) => [o.id, o]));
 const hoje = inicio.flatMap((id) => porId.get(id) ?? []);
 
-const grade = intercalar(hoje, anuncios.filter((a) => a.formato === 'feed'), 8);
-const banner = anuncios.find((a) => a.formato === 'banner');
+const grade = intercalar(hoje, 8);
 const ultima = redes.map((r) => r.atualizado_em).sort().at(-1);
 const pontos = lojas.map((l) => [l.rede_id, Number(l.lat), Number(l.lng)]);
 ---
@@ -55,9 +54,9 @@ const pontos = lojas.map((l) => [l.rede_id, Number(l.lat), Number(l.lng)]);
   <section class="secao" id="ofertas" aria-labelledby="titulo-ofertas">
     <h2 id="titulo-ofertas">Ofertas de hoje</h2>
     <div class="grade-ofertas">
-      {grade.map((x) => ('oferta' in x ? <CardOferta o={x.oferta} /> : <Anuncio anuncio={x.anuncio} />))}
+      {grade.map((x) => ('oferta' in x ? <CardOferta o={x.oferta} /> : <Anuncio formato="feed" vendidos={anuncios} naGrade />))}
     </div>
-    <Anuncio anuncio={banner} faixa />
+    <Anuncio formato="banner" vendidos={anuncios} />
   </section>
 
   <script type="application/json" id="lojas" set:html={JSON.stringify(pontos)}></script>

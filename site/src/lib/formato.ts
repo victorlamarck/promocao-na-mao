@@ -127,13 +127,13 @@ export function distanciaKm(lat1: number, lng1: number, lat2: number, lng2: numb
 /** "800 m" / "2,1 km". */
 export const textoDistancia = (km: number) => (km < 1 ? `${Math.round(km * 10) * 100} m` : `${km.toFixed(1).replace('.', ',')} km`);
 
-/** Itens de 1 em 1 a cada `n` posições recebem um anúncio (máx. 1 a cada n ofertas). */
-export function intercalar<T, A>(itens: T[], anuncios: A[], n: number): ({ oferta: T } | { anuncio: A })[] {
-  const saida: ({ oferta: T } | { anuncio: A })[] = [];
+/** Um espaço de anúncio depois de cada `n` ofertas (máx. 1 a cada n), numerado; o que ele mostra é decidido no
+ *  navegador (10/90, lib/anuncios-navegador.ts). */
+export function intercalar<T>(itens: T[], n: number): ({ oferta: T } | { espaco: number })[] {
+  const saida: ({ oferta: T } | { espaco: number })[] = [];
   itens.forEach((o, i) => {
     saida.push({ oferta: o });
-    const a = anuncios[Math.floor((i + 1) / n) - 1];
-    if ((i + 1) % n === 0 && a) saida.push({ anuncio: a });
+    if ((i + 1) % n === 0) saida.push({ espaco: (i + 1) / n - 1 });
   });
   return saida;
 }

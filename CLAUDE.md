@@ -20,8 +20,8 @@ repositório **privado `promocao-na-mao-dados`** (clonado ao lado: `../promocao-
 ## API do banco (o contrato com o repositório privado)
 Só leitura pela chave publishable (RLS) e funções `security definer`; nada escreve direto nas tabelas.
 - Views: `oferta_lista` (uma linha por oferta vigente; `itens[]` com `produto_id`, `produto_codigo` e `produto_foto`, migration 20; `foto` = caminho da foto do produto no R2, `https://fotos.promocaonamao.com.br/<foto>`, migration 22; `categoria` = categoria principal do produto, ícone quando não há foto, migration 23), `oferta_inicio` (as mesmas linhas + `ordem`: rodízio entre mercados na Início, migration 21), `rede_com_ofertas` (mercados com ofertas hoje; `atualizado_em`
-  = última importação), `anuncio_vigente`; tabelas `loja` (lat/lng), `produto` e `rede` (nomes na tela "Meus avisos").
-- Funções: `buscar_ofertas(termo)`, `anuncios_da_busca(termo)`, `secoes_da_rede(slug)`,
+  = última importação), `anuncio_vigente` (`link_url` montado pelo banco a partir da `acao`, migration 32); tabelas `loja` (lat/lng), `produto` e `rede` (nomes na tela "Meus avisos").
+- Funções: `buscar_ofertas(termo)`, `anuncio_registrar(origem, contagens)` (vistos e cliques dos anúncios vendidos, migration 32), `secoes_da_rede(slug)`,
   `comparar_oferta(oferta_id)` (`{mesmo, similares}`, linhas da `oferta_lista` + `preco_comparado`/`unidade_comparada`), `historico_produto(produto_id)` (períodos de preço dos últimos 90 dias por mercado, migration 29: gráfico na tela da oferta do app; o site mostra só uma prévia borrada), `lista_criar`, `lista_ler`,
   `lista_adicionar`, `lista_quantidade`, `lista_marcar`, `lista_nomear`, `lista_esvaziar`, `lista_apagar`, `lista_comparar` (total da lista em cada mercado, migration 24), `lista_ler` com `produto_codigo` nos itens (migration 25), `enviar_sugestao(tipo, texto, contato, versao, plataforma)`. Tempo real: canal `lista-<id>`.
 - Mudança na API: primeiro o PR com a migration no repositório privado, depois o PR aqui.
@@ -33,6 +33,8 @@ Só leitura pela chave publishable (RLS) e funções `security definer`; nada es
 - Identidade "Vizinho amigo": Fredoka (títulos/preços) + Nunito; **cor do app escolhida por quem usa**
   (verde-água #1E7A66 padrão, roxo, azul-petróleo, framboesa, grafite); claro e escuro.
 - Anúncios = renda do dev: nativos, selo "Anúncio"/"Patrocinado", máx. 1 a cada 8 ofertas, sem pop-up, nunca na Lista.
+  **Nunca supermercado patrocinado**; 10/90 (1 a cada 10 espaços é vendido, o resto é do Google); arte 1200×370;
+  ação do toque; contagem de vistos e cliques (`docs/design.md`, "Anúncios").
 - O app mostra o texto original e a imagem do próprio encarte; "Atualizado hoje às 08:12" na Início.
 
 ## Site — detalhes em `docs/site.md`
@@ -47,9 +49,9 @@ Só leitura pela chave publishable (RLS) e funções `security definer`; nada es
 - `cd app && flutter run -d chrome --dart-define-from-file=config/dev.json` (Supabase local do repositório privado); `flutter test`.
 - Flavors dev/prod: `app/config/*.json` + `--flavor` no celular (Firebase por flavor, arquivos fora do git); prod não abre com config obrigatória vazia.
 - Versão na Play (teste interno): **0.2.3+7** (`br.com.promocaonamao.app`). Firebase só Crashlytics/Analytics/push.
-- Anúncios: os do comércio local (`anuncio`) e, onde não há, **AdMob** (`features/anuncios/admob.dart`, `largeBanner`, só
-  Android; IDs de teste no dev, reais em `config/prod.json` → secret `APP_CONFIG_PROD`; build prod falha sem `ADMOB_APP_ID`).
-  iOS ainda com o ID de teste no `Info.plist`. `docs/app.md#anúncios-no-app-admob`.
+- Anúncios: 10/90 entre os do comércio local (`anuncio`) e o **AdMob** (`features/anuncios/`: nativo com
+  `ADMOB_NATIVO`/`ADMOB_NATIVO_IOS`, senão o banner; IDs de teste no dev, reais em `config/prod.json` → secret
+  `APP_CONFIG_PROD`; build prod falha sem `ADMOB_APP_ID`). `docs/app.md#anúncios-no-app-admob`.
 - **Erros do R8 só aparecem no release** (0.2.0–0.2.2: WorkManager do AdMob, shared_preferences 2.5): antes de cada `.aab`,
   testar o release do flavor dev no celular (abrir, trocar a cor, fechar/reabrir, anúncio, lista, sem internet; logcat
   sem ANR/FATAL). Travados de propósito no `pubspec.yaml`: `shared_preferences_android` 2.4.28 e
