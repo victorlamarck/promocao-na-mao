@@ -105,7 +105,7 @@ Letra: fontes do sistema (DejaVu Sans na esteira), não a Fredoka.
 |---|---|---|
 | `PUBLIC_FLAVOR` | `dev` (faixa "DEV") ou `prod` | `dev` |
 | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` | banco | Supabase local |
-| `PUBLIC_CONTATO_ANUNCIE` | "Anuncie", "Para mercados" | WhatsApp sem número (no prod o build falha) |
+| `PUBLIC_CONTATO_ANUNCIE` | "Anuncie" (rodapé e espaços de anúncio) | WhatsApp sem número (no prod o build falha) |
 | `SITE_URL` | endereço canônico e sitemap | `https://www.promocaonamao.com.br` |
 | `PUBLIC_PLAY_STORE_URL`, `PUBLIC_APP_STORE_URL` | folha "Abrir no app" (Android / iPhone) | vazio: sem folha |
 | `ANDROID_SHA256` | `/.well-known/assetlinks.json` (App Links) | vazio: lista vazia |
