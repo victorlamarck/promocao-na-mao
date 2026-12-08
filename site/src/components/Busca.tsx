@@ -1,11 +1,10 @@
 // Resultado da busca (/buscar?q=...): roda no navegador, porque o termo é livre.
 import { useEffect, useState } from 'preact/hooks';
-import { buscar, rpc } from '../lib/api';
+import { buscar } from '../lib/api';
 import type { Oferta } from '../lib/formato';
 import CardOferta from './CardOferta';
 
 interface Rede { slug: string; nome: string }
-interface Patrocinado { id: number; titulo: string; texto: string | null; link_url: string | null }
 const POR_PAGINA = 30;
 
 export default function Busca({ redes }: { redes: Rede[] }) {
@@ -16,7 +15,6 @@ export default function Busca({ redes }: { redes: Rede[] }) {
   const [total, setTotal] = useState<number>();
   const [erro, setErro] = useState(false);
   const [carregando, setCarregando] = useState(false);
-  const [patrocinados, setPatrocinados] = useState<Patrocinado[]>([]);
 
   async function carregar(de: number) {
     setCarregando(true);
@@ -32,7 +30,6 @@ export default function Busca({ redes }: { redes: Rede[] }) {
   }
 
   useEffect(() => { if (termo) carregar(0); }, [rede, menorPreco]);
-  useEffect(() => { if (termo) rpc<Patrocinado[]>('anuncios_da_busca', { termo }).then(setPatrocinados, () => {}); }, []);
 
   if (!termo) return (
     <section class="secao">
@@ -63,14 +60,6 @@ export default function Busca({ redes }: { redes: Rede[] }) {
           <button type="button" key={r.slug ?? 'todos'} class={`botao ${rede === r.slug ? 'botao-claro' : ''}`} aria-pressed={rede === r.slug} onClick={() => setRede(r.slug)}>{r.nome}</button>
         ))}
       </div>
-
-      {patrocinados.map((p) => (
-        <a key={p.id} class="anuncio anuncio-faixa" href={p.link_url ?? undefined} rel="sponsored noopener" target="_blank">
-          <span class="selo">Patrocinado</span>
-          <strong>{p.titulo}</strong>
-          {p.texto && <span class="suave">{p.texto}</span>}
-        </a>
-      ))}
 
       {erro && <p class="tracejado">Não deu para buscar agora. Confira a internet e <button type="button" class="botao" onClick={() => carregar(0)}>tente de novo</button></p>}
       {total === 0 && !erro && <p class="tracejado">Nada nos encartes de hoje com “{termo}”. Tente outra palavra, como a marca ou só o produto.</p>}

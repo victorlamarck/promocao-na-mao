@@ -69,7 +69,7 @@ class _InicioPageState extends State<InicioPage> {
       );
 }
 
-typedef _Mercados = Future<(List<Rede>, Map<int, double>, int?)>;
+typedef _Mercados = Future<(List<Rede>, Map<int, double>)>;
 
 /// Nome do app, "atualizado há…" (o encarte mais novo) e os botões de sugestão e de cor.
 class _Cabecalho extends StatelessWidget {
@@ -113,14 +113,14 @@ class _FileiraMercados extends StatelessWidget {
         future: mercados,
         builder: (context, s) {
           if (!s.hasData) return const SizedBox(height: 8);
-          final (redes, distancias, destaque) = s.data!;
+          final (redes, distancias) = s.data!;
           // Row, não ListView de altura fixa: cresce com a fonte do sistema
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
             child: IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
-                for (final r in redes) _ChipMercado(r, distancia: distancias[r.id], patrocinado: r.id == destaque),
+                for (final r in redes) _ChipMercado(r, distancia: distancias[r.id]),
                 ActionChip(label: const Text('Ver todos'), onPressed: () => context.go('/mercados')),
               ]),
             ),
@@ -151,7 +151,7 @@ class _OfertasDeHojeState extends State<_OfertasDeHoje> {
     }
     return (await (de == 0 && _categorias.isEmpty ? comCache('inicio', q) : q())).map(Oferta.fromJson).toList();
   });
-  List<Anuncio> _anuncios = [];
+  final _espacos = EspacosDaTela('feed', 'inicio');
 
   @override
   void initState() {
@@ -166,8 +166,8 @@ class _OfertasDeHojeState extends State<_OfertasDeHoje> {
 
   Future<void> recarregar() async {
     _ofertas.reiniciar();
+    carregarVendidos(); // sem await: os espaços que aparecerem depois já usam os anúncios lidos
     await _ofertas.proxima(_atualizar);
-    anunciosDoFormato('feed').then((a) => mounted ? setState(() => _anuncios = a) : null, onError: (_) {});
   }
 
   Future<void> _filtrar(Set<String> categorias) async {
@@ -178,7 +178,7 @@ class _OfertasDeHojeState extends State<_OfertasDeHoje> {
 
   @override
   Widget build(BuildContext context) {
-    final linhas = emPares(intercalar(_ofertas.itens, _anuncios));
+    final linhas = emPares(intercalar(_ofertas.itens));
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       sliver: SliverMainAxisGroup(slivers: [
@@ -193,7 +193,7 @@ class _OfertasDeHojeState extends State<_OfertasDeHoje> {
           separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (_, i) => switch (linhas[i]) {
             List<Oferta> par => ParDeCards([for (final o in par) CardOferta(o)]),
-            EspacoAnuncio e => EspacoAnuncioView(anuncio: e.anuncio, espaco: 'inicio'),
+            EspacoAnuncio e => _espacos.espacoNumero(e.numero),
             _ => const SizedBox.shrink(),
           },
         ),
@@ -367,10 +367,9 @@ void _escolherCor(BuildContext context) => showModalBottomSheet<void>(
 
 /// Mercado na fileira da Início, compacto: logo, nome e distância (o encarte e o clube ficam na aba Mercados).
 class _ChipMercado extends StatelessWidget {
-  const _ChipMercado(this.rede, {this.distancia, this.patrocinado = false});
+  const _ChipMercado(this.rede, {this.distancia});
   final Rede rede;
   final double? distancia;
-  final bool patrocinado;
 
   @override
   Widget build(BuildContext context) {
@@ -387,9 +386,7 @@ class _ChipMercado extends StatelessWidget {
             AvatarMercado(rede.slug, tamanho: 28),
             Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
               Text(rede.nome, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              if (patrocinado)
-                Text('Patrocinado', style: TextStyle(fontSize: 11, color: c.onSurfaceVariant))
-              else if (distancia != null)
+              if (distancia != null)
                 Text(textoDistancia(distancia!), style: TextStyle(fontSize: 11, color: c.onSurfaceVariant)),
             ]),
           ]),

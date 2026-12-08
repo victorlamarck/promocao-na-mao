@@ -40,6 +40,14 @@ const _admobBlocoIos =
     String.fromEnvironment('ADMOB_BLOCO_IOS', defaultValue: ehProd ? '' : 'ca-app-pub-3940256099942544/2934735716');
 String get admobBloco => defaultTargetPlatform == TargetPlatform.iOS ? _admobBlocoIos : _admobBlocoAndroid;
 
+/// AdMob nativo (o anúncio do Google desenhado com as cores e cantos do app). Com ele, o banner acima não é usado;
+/// vazio no prod = continua o banner.
+const _admobNativoAndroid =
+    String.fromEnvironment('ADMOB_NATIVO', defaultValue: ehProd ? '' : 'ca-app-pub-3940256099942544/2247696110');
+const _admobNativoIos =
+    String.fromEnvironment('ADMOB_NATIVO_IOS', defaultValue: ehProd ? '' : 'ca-app-pub-3940256099942544/3986624511');
+String get admobNativo => defaultTargetPlatform == TargetPlatform.iOS ? _admobNativoIos : _admobNativoAndroid;
+
 /// Contatos do dev (WhatsApp ou formulário): "Anuncie aqui" e "Sugerir mercado".
 /// No dev, abrem o WhatsApp sem destinatário; no prod são obrigatórios.
 const contatoAnuncie = String.fromEnvironment('CONTATO_ANUNCIE',

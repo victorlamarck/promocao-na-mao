@@ -88,20 +88,38 @@ Navegação: **4 abas** — Início, Buscar, Mercados, Lista.
 
 ## Anúncios
 
-| Formato | Selo | Onde | Para quem | Regra |
-|---|---|---|---|---|
-| Card no meio das ofertas | Patrocinado (vendido) / Anúncio (Google) | lista do Início, depois de cada 8 ofertas | comércio local | mesmo tamanho de uma oferta |
-| Resultado patrocinado | Patrocinado | primeiro resultado da busca | mercados e marcas | só quando combina com o termo buscado; no máximo 1 por busca |
-| Banner na página | Patrocinado (vendido) / Anúncio (Google) | mercado (358×90) e oferta (358×100) | qualquer anunciante | abaixo do conteúdo principal |
-| Mercado em destaque | Patrocinado | 1ª posição em "Mercados" | os mercados | um por vez, selo visível |
+Regras decididas pelo dev em 07/12/2026 (detalhes de negócio no repositório privado).
+
+**Supermercado nunca é patrocinado**: o app compara os preços deles. Não há patrocinado na busca nem mercado em
+destaque; qualquer outro comércio pode anunciar.
+
+| Espaço | Onde | Formato no banco |
+|---|---|---|
+| No meio das ofertas | Início e página do mercado, depois de cada 8 ofertas, na largura toda (entre as linhas de cards). No site: na grade da Início, ocupando a linha | `feed` |
+| Banner | Página da oferta, abaixo do detalhe. No site: faixa no fim da Início e da página do mercado | `banner` |
+
+**10/90.** Um contador para o app todo (todas as telas): cada espaço que aparece conta 1, e a cada 10 um é anúncio
+vendido (revezando os anunciantes); os outros 9 são do Google (AdMob no celular, AdSense no site). O começo é sorteado
+ao abrir o app (no site, a cada visita; o contador segue de página em página). Cada espaço decide quando aparece e
+guarda a decisão enquanto a tela está aberta: rolar não troca o anúncio. Na vez do vendido sem anúncio do formato
+no ar, o espaço vai para o Google; sem anúncio do Google, "Anuncie aqui".
+
+**Tamanho.** Largura toda × **110** de altura, reservada desde o começo (a lista não pula).
+- **Vendido:** a arte larga do anunciante (**1200×370 px**) ocupa o espaço, com o selo **Patrocinado** em cima à
+  esquerda e o botão da ação embaixo à direita, por cima da arte. O toque em qualquer parte faz a ação. Sem arte (ou
+  se ela não carregar): título e texto, uma linha cada. O cupom, quando há, numa faixa logo embaixo.
+- **Google:** selo **Anúncio** em cima e o anúncio **nativo** do AdMob (modelo "small", com as cores e cantos do app)
+  nos 110. Enquanto o prod não tem o bloco nativo, o banner 320×100.
+- **Ação** (a do banco, que monta o link): WhatsApp → "Chamar no WhatsApp", Instagram → "Ver no Instagram",
+  site → "Ver o site", mapa → "Como chegar", ligar → "Ligar".
+
+**Contagem.** Visualização = o anúncio vendido ficou pelo menos metade na tela por 1 segundo (uma por espaço em cada
+tela); clique = toque. Também conta o toque em "Anuncie aqui". App e site juntam e mandam a cada 30 s e ao sair
+(`anuncio_registrar`), sem nada de quem viu.
 
 Regras para todos: sempre com selo "Anúncio" ou "Patrocinado"; nunca cobrir preço ou validade; no
-máximo 1 a cada 8 ofertas; sem pop-up, tela cheia ou vídeo com som; **nunca na tela da Lista de compras**.
-
-Peça do anúncio vendido (a mesma nos três formatos: card, banner e Busca usam o mesmo cartão): **uma imagem
-quadrada** (600×600 px; no app ela vira miniatura de 64×64 ao lado do texto, no site ocupa o card no meio das
-ofertas e vira miniatura no banner), **título até 40 caracteres** (2 linhas no máximo) e **texto até 80** (3 linhas).
-O que passar disso é cortado com "…". O Guia do Anunciante, com o que o comerciante manda, fica no repositório privado.
+máximo 1 espaço a cada 8 ofertas; sem pop-up, tela cheia ou vídeo com som; **nunca na tela da Lista de compras**.
+O Guia do Anunciante, com o que o comerciante manda, fica no repositório privado.
 
 ## O que o protótipo pede além da API atual
 

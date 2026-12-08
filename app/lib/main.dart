@@ -14,11 +14,16 @@ import 'core/config.dart';
 import 'core/rotas.dart';
 import 'core/tema.dart';
 import 'features/anuncios/admob.dart' if (dart.library.js_interop) 'features/anuncios/adsense_web.dart';
+import 'features/anuncios/anuncios.dart';
 import 'features/avisos/avisos.dart';
 import 'features/boas_vindas/boas_vindas.dart';
 import 'features/lista/lista.dart';
 import 'firebase_options_dev.dart' as firebase_dev;
 import 'firebase_options_prod.dart' as firebase_prod;
+
+/// Guardado aqui para não ser descartado: manda a contagem dos anúncios quando o app sai da frente.
+// ignore: unused_element
+late final AppLifecycleListener _ciclo;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,6 +48,9 @@ Future<void> main() async {
   await carregarAparencia();
   Lista.minha.iniciar(); // sem await: o app abre enquanto a lista carrega
   iniciarAdsense();
+  carregarVendidos(); // sem await: os anúncios vendidos chegam antes de a pessoa rolar até o 1º espaço
+  // a contagem dos anúncios vai junto quando o app sai da frente (pode não voltar)
+  _ciclo = AppLifecycleListener(onHide: contagem.enviar);
   iniciarAvisos(); // sem await: tocar numa notificação abre o mercado quando o app já está de pé
   _telasNoAnalytics();
   // aberto por link (/l/..., /oferta/...) ou no navegador: direto para a tela

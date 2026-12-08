@@ -1,3 +1,10 @@
+v 0.12.0
+
+- Anúncios de comércios de GV com botão para chamar no WhatsApp, ver o Instagram, o site, o mapa ou ligar
+- Os anúncios do Google ficaram com a cara do app
+- Mercados aparecem só pela distância, sem destaque pago
+_______________________________________________________________________________________________________________________
+
 v 0.11.4
 
 - Oferta sem preço divulgado agora diz “Preço só na loja” e explica por quê

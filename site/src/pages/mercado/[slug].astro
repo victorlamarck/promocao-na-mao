@@ -18,7 +18,6 @@ const { ofertas, anuncios } = await dados();
 const daRede = ofertas.filter((o) => o.rede_id === rede.id);
 const secoes = [...Map.groupBy(daRede, (o) => o.secao ?? 'Outras ofertas')];
 const m = mercado(rede.slug);
-const banner = anuncios.find((a) => a.formato === 'banner' && (a.rede_id == null || a.rede_id === rede.id));
 const visiveis = 8; // por seção; o resto abre em "Ver todas" (continua no HTML, para o Google)
 ---
 <Base titulo={`Ofertas ${rede.nome}`} descricao={`${rede.ofertas} ofertas do ${rede.nome} em Governador Valadares, válidas até ${diaMes(rede.ate)}.`} comLista>
@@ -57,7 +56,7 @@ const visiveis = 8; // por seção; o resto abre em "Ver todas" (continua no HTM
       )}
     </section>
   ))}
-  <Anuncio anuncio={banner} faixa />
+  <Anuncio formato="banner" vendidos={anuncios} />
 </Base>
 
 <style>

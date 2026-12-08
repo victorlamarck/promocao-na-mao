@@ -38,13 +38,16 @@ Para testar a lista recebida, use o build com um servidor que faça o rewrite.
 | Lista recebida `/l/<código>` | navegador; tempo real no canal `lista-<id>` | `src/components/ListaRecebida.tsx` |
 
 - **Banco:** as mesmas views e funções do app (`oferta_lista`, `oferta_inicio`, `rede_com_ofertas`, `buscar_ofertas`,
-  `lista_*`, `anuncio_vigente`, `anuncios_da_busca`). O site não exigiu nenhuma mudança no banco.
+  `lista_*`, `anuncio_vigente`, `anuncio_registrar`).
 - **Lista:** sem login, como no app. O código de dono fica no `localStorage` do navegador (a lista
   do site e a do app são listas diferentes). O link de compartilhar usa o código de **marcar**.
 - **Leve:** as chamadas usam `fetch` puro. A biblioteca `supabase-js` (53 KB) só é baixada quando
   existe uma lista aberta, por causa do tempo real.
-- **Anúncios:** o feed tem 1 anúncio a cada 8 ofertas (`intercalar`), mais uma faixa no fim da
-  página. O espaço sem anúncio vendido vira "Anuncie aqui". A busca mostra os patrocinados no topo.
+- **Anúncios** (regras em `docs/design.md`): 1 espaço a cada 8 ofertas na grade da Início (`intercalar`, ocupando a
+  linha) e uma faixa no fim da Início e da página do mercado. O HTML é do build, então cada espaço sai com o "Anuncie
+  aqui" e os vendidos num `<template>` (`components/Anuncio.astro`); no navegador, `lib/anuncios-navegador.ts` faz o
+  10/90 (contador na `sessionStorage`, segue de página em página) e conta vistos e cliques (`anuncio_registrar`,
+  origem `site`). Sem patrocinado na busca: supermercado não anuncia.
 - **Google:** cada página declara o endereço oficial com www (`<link rel="canonical">`), mesmo se
   abrirem sem www. O site dev tem `noindex` em todas as páginas, para não concorrer com o prod.
 - **Mercados:** aparecem em ordem alfabética. O botão "Perto de mim" pede a localização só quando
@@ -102,7 +105,7 @@ Letra: fontes do sistema (DejaVu Sans na esteira), não a Fredoka.
 |---|---|---|
 | `PUBLIC_FLAVOR` | `dev` (faixa "DEV") ou `prod` | `dev` |
 | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` | banco | Supabase local |
-| `PUBLIC_CONTATO_ANUNCIE` | "Anuncie", "Para mercados" | WhatsApp sem número (no prod o build falha) |
+| `PUBLIC_CONTATO_ANUNCIE` | "Anuncie" (rodapé e espaços de anúncio) | WhatsApp sem número (no prod o build falha) |
 | `SITE_URL` | endereço canônico e sitemap | `https://www.promocaonamao.com.br` |
 | `PUBLIC_PLAY_STORE_URL`, `PUBLIC_APP_STORE_URL` | folha "Abrir no app" (Android / iPhone) | vazio: sem folha |
 | `ANDROID_SHA256` | `/.well-known/assetlinks.json` (App Links) | vazio: lista vazia |

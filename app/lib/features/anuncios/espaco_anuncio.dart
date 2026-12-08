@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../core/analytics.dart';
 import '../../core/config.dart';
@@ -24,68 +27,209 @@ class SeloAnuncio extends StatelessWidget {
       );
 }
 
-/// Espaço de anúncio: o vendido pelo dev (selo "Patrocinado"); senão a rede do Google (AdSense no web, AdMob no
-/// celular) ou "Anuncie aqui", com o selo "Anúncio".
-class EspacoAnuncioView extends StatelessWidget {
-  const EspacoAnuncioView({super.key, this.anuncio, required this.espaco, this.alturaRede = 100});
-  final Anuncio? anuncio;
+/// Os espaços de anúncio de uma tela (docs/design.md, "Anúncios"). Cada espaço decide o que mostra uma vez, quando
+/// aparece ([rodizio], o 10/90), e guarda: rolar para cima e para baixo não troca o anúncio. Um anúncio vendido conta
+/// 1 visualização por espaço nesta tela. Criado no State da tela; tela nova (ou a mesma aberta de novo) decide de novo.
+class EspacosDaTela {
+  EspacosDaTela(this.formato, this.espaco);
 
-  /// Onde está, para o Analytics: inicio, mercado, oferta ou busca.
+  /// Formato do banco: feed (no meio das ofertas) ou banner (página da oferta).
+  final String formato;
+
+  /// Onde está, para o Analytics: inicio, mercado ou oferta.
   final String espaco;
-  final double alturaRede;
+
+  final _decididos = <int, Anuncio?>{};
+  final _vistos = <int>{};
+
+  /// O espaço [numero] (0, 1, 2... na ordem da tela).
+  Widget espacoNumero(int numero) => _Espaco(this, numero);
+
+  Anuncio? _decidir(int numero) => _decididos.putIfAbsent(numero, () => rodizio.decidir(formato, vendidos));
+
+  void _viu(int numero, Anuncio a) {
+    if (!_vistos.add(numero)) return;
+    contagem.visto(a.id);
+    evento('anuncio_visto', {'anuncio_id': a.id, 'espaco': espaco});
+  }
+}
+
+class _Espaco extends StatelessWidget {
+  const _Espaco(this.tela, this.numero);
+  final EspacosDaTela tela;
+  final int numero;
 
   @override
   Widget build(BuildContext context) {
-    final a = anuncio;
-    // "quantos viram", para o anunciante: o build roda quando o espaço entra na tela (listas são preguiçosas)
-    if (a != null) eventoUmaVezPorTela('anuncio_visto', '$espaco:${a.id}', {'anuncio_id': a.id, 'espaco': espaco});
-    final cartao = _cartao(context, a, a == null ? 'Anúncio' : 'Patrocinado');
-    return (a == null ? blocoAdsense(alturaRede, selo: const SeloAnuncio(), reserva: cartao) : null) ?? cartao;
+    final a = tela._decidir(numero);
+    if (a == null) {
+      final reserva = _AnuncieAqui(tela.espaco);
+      return blocoAdsense(selo: const SeloAnuncio(), reserva: reserva) ?? reserva;
+    }
+    return _AoSerVisto(
+      chave: '${identityHashCode(tela)}:$numero',
+      aoVer: () => tela._viu(numero, a),
+      child: _AnuncioVendido(a, tela.espaco),
+    );
+  }
+}
+
+/// Visualização de verdade (o padrão do mercado de anúncios): pelo menos metade na tela por 1 segundo. Contar no
+/// build inflaria o número, porque a lista monta os itens um pouco antes de eles entrarem na tela.
+class _AoSerVisto extends StatefulWidget {
+  const _AoSerVisto({required this.chave, required this.aoVer, required this.child});
+  final String chave;
+  final VoidCallback aoVer;
+  final Widget child;
+
+  @override
+  State<_AoSerVisto> createState() => _AoSerVistoState();
+}
+
+class _AoSerVistoState extends State<_AoSerVisto> {
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
-  Widget _cartao(BuildContext context, Anuncio? a, String selo) {
-    // contatoAnuncie é da config do dev (mailto: no prod); o link do anúncio vem do banco e só abre se for https
-    final uri = a == null ? Uri.tryParse(contatoAnuncie) : linkDoAnuncio(a.linkUrl);
+  @override
+  Widget build(BuildContext context) => VisibilityDetector(
+        key: ValueKey('anuncio-visto-${widget.chave}'),
+        onVisibilityChanged: (info) {
+          if (info.visibleFraction >= 0.5) {
+            _timer ??= Timer(const Duration(seconds: 1), widget.aoVer);
+          } else {
+            _timer?.cancel();
+            _timer = null;
+          }
+        },
+        child: widget.child,
+      );
+}
+
+/// Anúncio vendido: a arte larga do anunciante (1200×370, Guia do Anunciante no privado) ocupa o espaço, com o selo
+/// "Patrocinado" e o botão da ação por cima. Sem arte (ou se ela não carregar), o título e o texto no lugar.
+/// O cupom, quando há, vem numa faixa embaixo.
+class _AnuncioVendido extends StatelessWidget {
+  const _AnuncioVendido(this.a, this.espaco);
+  final Anuncio a;
+  final String espaco;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    final uri = linkDoAnuncio(a.linkUrl);
+    final (rotulo, icone) = botaoDaAcao(a.acao);
+    final imagem = a.imagemUrl;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Semantics(
+        container: true,
+        button: uri != null,
+        excludeSemantics: true,
+        label: ['Patrocinado', a.titulo, ?a.texto, if (uri != null) rotulo].join('. '),
+        child: Material(
+          color: c.surfaceContainerLow,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: c.outlineVariant)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: uri == null
+                ? null
+                : () {
+                    contagem.clique(a.id);
+                    evento('anuncio_clique', {'anuncio_id': a.id, 'espaco': espaco});
+                    launchUrl(uri, mode: LaunchMode.externalApplication);
+                  },
+            child: SizedBox(
+              height: alturaDoEspaco,
+              child: Stack(fit: StackFit.expand, children: [
+                if (imagem != null)
+                  Image.network(imagem, fit: BoxFit.cover, errorBuilder: (_, _, _) => _TextoDoAnuncio(a))
+                else
+                  _TextoDoAnuncio(a),
+                const Positioned(top: 8, left: 8, child: SeloAnuncio(texto: 'Patrocinado')),
+                if (uri != null) Positioned(right: 8, bottom: 8, child: _BotaoDaAcao(rotulo, icone)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+      if (a.cupomCodigo != null || a.cupomRegra != null) _Cupom(a),
+    ]);
+  }
+}
+
+/// No lugar da arte: título e texto embaixo do selo, uma linha cada (limites do Guia do Anunciante: 40 e 80).
+class _TextoDoAnuncio extends StatelessWidget {
+  const _TextoDoAnuncio(this.a);
+  final Anuncio a;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(12, 36, 12, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(a.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          if (a.texto case final t?)
+            Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: context.cores.onSurfaceVariant)),
+        ]),
+      );
+}
+
+/// O botão desenhado por cima da arte. Só aparência: o toque é do anúncio inteiro.
+class _BotaoDaAcao extends StatelessWidget {
+  const _BotaoDaAcao(this.rotulo, this.icone);
+  final String rotulo;
+  final IconData icone;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: c.primary, borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+        Icon(icone, size: 16, color: c.onPrimary),
+        Text(rotulo, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.onPrimary)),
+      ]),
+    );
+  }
+}
+
+/// Espaço sem anúncio (nem vendido, nem do Google): o convite ao comércio local. O toque também é contado.
+class _AnuncieAqui extends StatelessWidget {
+  const _AnuncieAqui(this.espaco);
+  final String espaco;
+
+  @override
+  Widget build(BuildContext context) {
+    // contatoAnuncie é da config do dev (WhatsApp ou mailto: no prod)
+    final uri = Uri.tryParse(contatoAnuncie);
     return Semantics(
       container: true,
-      label: selo,
+      label: 'Anúncio',
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: uri == null
               ? null
               : () {
-                  if (a != null) evento('anuncio_clique', {'anuncio_id': a.id, 'espaco': espaco});
-                  launchUrl(uri);
+                  contagem.clique(null);
+                  evento('anuncie_aqui_clique', {'espaco': espaco});
+                  launchUrl(uri, mode: LaunchMode.externalApplication);
                 },
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SeloAnuncio(texto: selo),
+              const SeloAnuncio(),
               const SizedBox(height: 8),
-              Row(children: [
-                if (a?.imagemUrl != null) ...[
-                  ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(a!.imagemUrl!, width: 64, height: 64, fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const SizedBox(width: 64, height: 64))),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    // limites do Guia do Anunciante (privado: docs/guia-do-anunciante.md): título até 40, texto até 80 caracteres
-                    Text(a?.titulo ?? 'Anuncie aqui',
-                        maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 2),
-                    Text(a?.texto ?? 'Seu comércio para quem está fazendo as compras em Governador Valadares.',
-                        maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: context.cores.onSurfaceVariant)),
-                  ]),
-                ),
-              ]),
-              if (a?.cupomCodigo != null || a?.cupomRegra != null) _Cupom(a!),
+              const Text('Anuncie aqui', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text('Seu comércio para quem está fazendo as compras em Governador Valadares.',
+                  style: TextStyle(fontSize: 13, color: context.cores.onSurfaceVariant)),
               const SizedBox(height: 8),
-              Text(a == null ? 'Quero anunciar' : 'Saiba mais',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.cores.primary)),
+              Text('Quero anunciar', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.cores.primary)),
             ]),
           ),
         ),
@@ -105,7 +249,7 @@ class _Cupom extends StatelessWidget {
     final codigo = a.cupomCodigo;
     final detalhe = [a.cupomRegra, if (a.fim != null) 'até ${diaMes(a.fim!)}'].whereType<String>().join(' · ');
     return Container(
-      margin: const EdgeInsets.only(top: 10),
+      margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
       decoration: BoxDecoration(
           color: c.secondaryContainer, borderRadius: BorderRadius.circular(10), border: Border.all(color: c.outlineVariant)),
