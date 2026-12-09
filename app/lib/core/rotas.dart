@@ -4,13 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/avisos/meus_avisos_page.dart';
-import '../features/sobre/sobre_page.dart';
 import '../features/busca/busca_page.dart';
 import '../features/inicio/inicio_page.dart';
 import '../features/lista/lista.dart';
 import '../features/lista/lista_page.dart';
 import '../features/lista/lista_recebida_page.dart';
-import '../features/menu/menu_do_app.dart';
 import '../features/mercado/mercado_page.dart';
 import '../features/mercado/mercados_page.dart';
 import '../features/oferta/oferta_page.dart';
@@ -46,12 +44,8 @@ final rotas = GoRouter(
   GoRoute(path: '/mercado/:slug', builder: (_, s) => MercadoPage(slug: s.pathParameters['slug']!)),
   GoRoute(path: '/oferta/:id', builder: (_, s) => OfertaPage(id: int.tryParse(s.pathParameters['id']!) ?? 0, oferta: s.extra as Oferta?)),
   GoRoute(path: '/avisos', builder: (_, _) => const MeusAvisosPage()),
-  GoRoute(path: '/sobre', builder: (_, _) => const SobrePage()),
   GoRoute(path: '/l/:codigo', builder: (_, s) => ListaRecebidaPage(codigo: s.pathParameters['codigo']!)),
 ]);
-
-/// Scaffold das abas: o voltar do Android fecha o menu ☰ antes de qualquer outra coisa.
-final _scaffoldDasAbas = GlobalKey<ScaffoldState>();
 
 /// As 4 abas do protótipo: Início, Buscar, Mercados, Lista.
 class _ComAbas extends StatelessWidget {
@@ -62,8 +56,6 @@ class _ComAbas extends StatelessWidget {
   /// antes de fechar o app. As telas abertas por cima (oferta, mercado...) voltam normal: estão em outra rota.
   /// No web o voltar é do navegador e não muda.
   Future<void> _voltar(BuildContext context) async {
-    // o PopScope fica acima do Scaffold, então o menu aberto não segura o voltar sozinho
-    if (_scaffoldDasAbas.currentState?.isDrawerOpen ?? false) return _scaffoldDasAbas.currentState!.closeDrawer();
     if (abas.currentIndex != 0) return abas.goBranch(0);
     final sair = await showDialog<bool>(
       context: context,
@@ -86,8 +78,6 @@ class _ComAbas extends StatelessWidget {
         if (!saiu) _voltar(context);
       },
       child: Scaffold(
-        key: _scaffoldDasAbas,
-        drawer: const MenuDoApp(),
         body: abas,
         bottomNavigationBar: DaLista(
           ler: (l) => l.quantidadeTotal,

@@ -11,6 +11,7 @@ import '../../core/tema.dart';
 import '../../core/versao.dart';
 import '../../core/widgets.dart';
 import '../avisos/avisos.dart';
+import '../configuracoes/configuracoes.dart';
 import '../anuncios/anuncios.dart';
 import '../anuncios/espaco_anuncio.dart';
 import '../busca/busca_page.dart';
@@ -72,7 +73,7 @@ class _InicioPageState extends State<InicioPage> {
 
 typedef _Mercados = Future<(List<Rede>, Map<int, double>)>;
 
-/// Nome do app, "atualizado há…" (o encarte mais novo) o botão do menu e o de avisos.
+/// Nome do app, "atualizado há…" (o encarte mais novo) os botões de avisos e de configurações.
 class _Cabecalho extends StatelessWidget {
   const _Cabecalho(this.mercados);
   final _Mercados mercados;
@@ -80,13 +81,7 @@ class _Cabecalho extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      // o menu (Fale com a gente, Aparência, Sobre) fica no Scaffold das abas (core/rotas.dart)
-      Padding(
-        padding: const EdgeInsets.only(right: 4),
-        child: IconButton(
-            tooltip: 'Menu', onPressed: () => Scaffold.of(context).openDrawer(), icon: const Icon(Icons.menu)),
-      ),
+    return Row(children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Promoção na Mão', style: fredoka(24, cor: c.primary)),
@@ -104,6 +99,7 @@ class _Cabecalho extends StatelessWidget {
       ),
       if (avisosDisponiveis)
         IconButton(tooltip: 'Meus avisos', onPressed: () => context.push('/avisos'), icon: const Icon(Icons.notifications_none)),
+      IconButton(tooltip: 'Configurações', onPressed: () => abrirConfiguracoes(context), icon: const Icon(Icons.settings_outlined)),
     ]);
   }
 }
