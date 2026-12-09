@@ -59,8 +59,8 @@ Navegação: **4 abas** — Início, Buscar, Mercados, Lista.
 | framboesa | `#A8326E` |
 | grafite | `#3F4A44` (gerado no modo "neutral" do Material: no padrão virava verde, igual ao verde-água) |
 
-- **Tema**: Automático (o do aparelho, padrão), Claro ou Escuro, na mesma folha da cor ("Aparência", ícone de
-  paleta na Início); os dois ficam guardados no aparelho. Os círculos da folha mostram a cor que o app usa no tema
+- **Tema**: Automático (o do aparelho, padrão), Claro ou Escuro, na mesma folha da cor ("Aparência", no menu ☰
+  da Início); os dois ficam guardados no aparelho. Os círculos da folha mostram a cor que o app usa no tema
   atual. Teste `app/test/tema_test.dart`: nenhuma cor pode gerar um tema parecido com o de outra.
 
   Tons derivados da cor escolhida (como no Material 3): fundo claro = cor misturada 95% com branco;
