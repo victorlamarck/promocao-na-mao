@@ -157,16 +157,18 @@ vai como `extra` e aparece na hora; lojas, banner e comparação chegam em paral
 
 ## Fale com a gente (sugestões e problemas)
 
-Ícone de mensagem na Início → folha "Fale com a gente" (`features/sugestao/`): Sugestão ou Problema no app, texto
+Menu ☰ da Início → folha "Fale com a gente" (`features/sugestao/`): Sugestão ou Problema no app, texto
 (até 1.000) e WhatsApp/e-mail opcional → `enviar_sugestao` (migration 19 do privado; tabela `sugestao`, lida no
 painel do Supabase). Vai junto a versão do app (`versaoDoApp` em `core/versao.dart`, lida do próprio app; "0.12.0+25")
 e a plataforma. Está na política de privacidade do site.
 
-## Sobre o app (`features/sobre/`)
+## Menu (☰) e Sobre o app (`features/menu/`, `features/sobre/`)
 
-Ícone ⓘ na Início → tela "Sobre o app": a **versão** instalada ("Versão 0.12.0", com **Atualizar** quando a loja
-tem uma mais nova), **Avaliar o app** (abre a avaliação na loja, sempre; só no app da Play ou da App Store), Fale com
-a gente e a política de privacidade. O pedido automático de avaliação (`core/avaliacao.dart`) continua igual.
+O topo da Início tem só o **menu ☰** (à esquerda) e o sino de **Meus avisos** (à direita). O menu lateral fica no
+Scaffold das abas (`core/rotas.dart`, abre por cima da barra de abas) e tem **Fale com a gente**, **Aparência**
+(tema e cor) e **Sobre o app**. A tela "Sobre o app" mostra a **versão** instalada ("Versão 0.12.0", com
+**Atualizar** quando a loja tem uma mais nova), **Avaliar o app** (abre a avaliação na loja, sempre; só no app da
+Play ou da App Store) e a política de privacidade. O pedido automático de avaliação (`core/avaliacao.dart`) continua igual.
 
 ## Versão nova na loja (`core/versao.dart`)
 

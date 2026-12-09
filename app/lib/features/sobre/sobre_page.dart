@@ -4,10 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config.dart';
 import '../../core/tema.dart';
 import '../../core/versao.dart';
-import '../sugestao/fale_com_a_gente.dart';
 
-/// "Sobre o app" (ícone ⓘ na Início): a versão, atualizar (se a loja tem uma mais nova), avaliar, falar com a gente
-/// e a política de privacidade.
+/// "Sobre o app" (no menu ☰): a versão, atualizar (se a loja tem uma mais nova), avaliar e a política de privacidade.
 class SobrePage extends StatelessWidget {
   const SobrePage({super.key});
 
@@ -47,12 +45,6 @@ class SobrePage extends StatelessWidget {
               subtitle: const Text('Gostando? Sua avaliação ajuda mais gente a achar o app.'),
               onTap: avaliarNaLoja,
             ),
-          ListTile(
-            leading: const Icon(Icons.feedback_outlined),
-            title: const Text('Fale com a gente'),
-            subtitle: const Text('Sugestão ou problema no app'),
-            onTap: () => faleComAGente(context),
-          ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
             title: const Text('Política de privacidade'),

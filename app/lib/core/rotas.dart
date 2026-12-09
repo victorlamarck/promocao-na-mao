@@ -10,6 +10,7 @@ import '../features/inicio/inicio_page.dart';
 import '../features/lista/lista.dart';
 import '../features/lista/lista_page.dart';
 import '../features/lista/lista_recebida_page.dart';
+import '../features/menu/menu_do_app.dart';
 import '../features/mercado/mercado_page.dart';
 import '../features/mercado/mercados_page.dart';
 import '../features/oferta/oferta_page.dart';
@@ -80,6 +81,7 @@ class _ComAbas extends StatelessWidget {
         if (!saiu) _voltar(context);
       },
       child: Scaffold(
+        drawer: const MenuDoApp(),
         body: abas,
         bottomNavigationBar: DaLista(
           ler: (l) => l.quantidadeTotal,
