@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/config.dart';
 import '../../core/tema.dart';
+import '../../core/versao.dart';
 import '../../core/widgets.dart';
 
 /// "Fale com a gente": sugestão ou problema no app, gravado na tabela sugestao (migration 19 do privado).

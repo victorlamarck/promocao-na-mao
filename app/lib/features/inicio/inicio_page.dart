@@ -8,6 +8,7 @@ import '../../core/localizacao.dart';
 import '../../core/modelos.dart';
 import '../../core/paginador.dart';
 import '../../core/tema.dart';
+import '../../core/versao.dart';
 import '../../core/widgets.dart';
 import '../avisos/avisos.dart';
 import '../anuncios/anuncios.dart';
@@ -45,6 +46,7 @@ class _InicioPageState extends State<InicioPage> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             sliver: SliverList.list(children: [
               _Cabecalho(_mercados),
+              const _VersaoNova(),
               const SizedBox(height: 12),
               SearchBar(
                 hintText: 'Buscar: arroz, café, cerveja…',
@@ -71,7 +73,7 @@ class _InicioPageState extends State<InicioPage> {
 
 typedef _Mercados = Future<(List<Rede>, Map<int, double>)>;
 
-/// Nome do app, "atualizado há…" (o encarte mais novo) e os botões de sugestão e de cor.
+/// Nome do app, "atualizado há…" (o encarte mais novo) e os botões de avisos, sugestão, cor e "Sobre o app".
 class _Cabecalho extends StatelessWidget {
   const _Cabecalho(this.mercados);
   final _Mercados mercados;
@@ -95,12 +97,54 @@ class _Cabecalho extends StatelessWidget {
           ),
         ]),
       ),
+      // 4 ícones: compactos (40 em vez de 48) para o nome do app caber numa linha
       if (avisosDisponiveis)
-        IconButton(tooltip: 'Meus avisos', onPressed: () => context.push('/avisos'), icon: const Icon(Icons.notifications_none)),
-      IconButton(tooltip: 'Sugestão ou problema no app', onPressed: () => faleComAGente(context), icon: const Icon(Icons.feedback_outlined)),
-      IconButton(tooltip: 'Cor e tema do app', onPressed: () => _escolherCor(context), icon: const Icon(Icons.palette_outlined)),
+        IconButton(visualDensity: VisualDensity.compact, tooltip: 'Meus avisos', onPressed: () => context.push('/avisos'), icon: const Icon(Icons.notifications_none)),
+      IconButton(visualDensity: VisualDensity.compact, tooltip: 'Sugestão ou problema no app', onPressed: () => faleComAGente(context), icon: const Icon(Icons.feedback_outlined)),
+      IconButton(visualDensity: VisualDensity.compact, tooltip: 'Cor e tema do app', onPressed: () => _escolherCor(context), icon: const Icon(Icons.palette_outlined)),
+      IconButton(visualDensity: VisualDensity.compact, tooltip: 'Sobre o app', onPressed: () => context.push('/sobre'), icon: const Icon(Icons.info_outline)),
     ]);
   }
+}
+
+/// Faixa "Tem versão nova do app" (core/versao.dart): só quando a loja tem versão mais nova.
+class _VersaoNova extends StatelessWidget {
+  const _VersaoNova();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: versaoNova,
+        builder: (context, nova, _) {
+          if (!nova) return const SizedBox.shrink();
+          final c = context.cores;
+          return Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Card(
+              margin: EdgeInsets.zero,
+              color: c.primaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(spacing: 12, children: [
+                    Icon(Icons.system_update, color: c.onPrimaryContainer),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Tem versão nova do app', style: fredoka(16, cor: c.onPrimaryContainer)),
+                        Text('Atualize para ter as novidades e correções.',
+                            style: TextStyle(fontSize: 13, color: c.onPrimaryContainer)),
+                      ]),
+                    ),
+                  ]),
+                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                    TextButton(onPressed: dispensarVersaoNova, child: const Text('Agora não')),
+                    FilledButton(onPressed: atualizarApp, child: const Text('Atualizar')),
+                  ]),
+                ]),
+              ),
+            ),
+          );
+        },
+      );
 }
 
 /// Mercados perto, numa fileira que rola de lado, e "Ver todos".
