@@ -50,6 +50,9 @@ final rotas = GoRouter(
   GoRoute(path: '/l/:codigo', builder: (_, s) => ListaRecebidaPage(codigo: s.pathParameters['codigo']!)),
 ]);
 
+/// Scaffold das abas: o voltar do Android fecha o menu ☰ antes de qualquer outra coisa.
+final _scaffoldDasAbas = GlobalKey<ScaffoldState>();
+
 /// As 4 abas do protótipo: Início, Buscar, Mercados, Lista.
 class _ComAbas extends StatelessWidget {
   const _ComAbas(this.abas);
@@ -59,6 +62,8 @@ class _ComAbas extends StatelessWidget {
   /// antes de fechar o app. As telas abertas por cima (oferta, mercado...) voltam normal: estão em outra rota.
   /// No web o voltar é do navegador e não muda.
   Future<void> _voltar(BuildContext context) async {
+    // o PopScope fica acima do Scaffold, então o menu aberto não segura o voltar sozinho
+    if (_scaffoldDasAbas.currentState?.isDrawerOpen ?? false) return _scaffoldDasAbas.currentState!.closeDrawer();
     if (abas.currentIndex != 0) return abas.goBranch(0);
     final sair = await showDialog<bool>(
       context: context,
@@ -81,6 +86,7 @@ class _ComAbas extends StatelessWidget {
         if (!saiu) _voltar(context);
       },
       child: Scaffold(
+        key: _scaffoldDasAbas,
         drawer: const MenuDoApp(),
         body: abas,
         bottomNavigationBar: DaLista(
