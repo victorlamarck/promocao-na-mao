@@ -35,7 +35,7 @@ Para testar a lista recebida, use o build com um servidor que faça o rewrite.
 | Busca `/buscar?q=` | navegador, `buscar_ofertas` | `src/components/Busca.tsx` |
 | Oferta `/oferta/<id>/` | **no build**, uma por oferta vigente (~850); destino do link que o app compartilha | `src/pages/oferta/[id].astro` |
 | Política de privacidade `/privacidade/` | build; link no rodapé. **Mudou o que o site coleta? Atualize a página e a data** | `src/pages/privacidade.astro` |
-| Lista recebida `/l/<código>` | navegador; tempo real no canal `lista-<id>` | `src/components/ListaRecebida.tsx` |
+| Lista recebida `/l/<código>` | navegador; tempo real no canal privado `lista-<id>`; sem referrer, sem Pixel, GA sem o código | `src/components/ListaRecebida.tsx` |
 
 - **Banco:** as mesmas views e funções do app (`oferta_lista`, `oferta_inicio`, `rede_com_ofertas`, `buscar_ofertas`,
   `lista_*`, `anuncio_vigente`, `anuncio_registrar`).
@@ -170,3 +170,16 @@ um endereço só (`SITE_URL` e `APP_URL` usam o www). No Firebase do projeto `pr
 - Comparação na lista ("a partir de", "trocar") e "Entrar com Google": fora por decisão do dev. A página da oferta
   compara (`components/Comparacao.tsx`, `comparar_oferta` no navegador): o mesmo produto em outros encartes e os parecidos.
 - Tema escuro (o protótipo web é só claro) e escolha de cor (só no app).
+
+## Segurança (revisão de 09/12/2026)
+- **Content-Security-Policy** no `<meta>` de cada página, gerada pelo Astro (`security.csp` no `astro.config.mjs`): só
+  rodam os scripts do próprio site (cada script embutido vai com o hash), o GA (`www.googletagmanager.com`) e o Pixel
+  (`connect.facebook.net`). Um script injetado não roda. Estilos livres. `frame-ancestors`, `object-src` e `base-uri`
+  ficam no cabeçalho do `firebase.json` (não funcionam no `<meta>`).
+  - O Astro **não** põe hash em `<script is:inline>` nem em `define:vars`: script embutido tem de ser normal (empacotado)
+    ou arquivo em `public/` (como o `public/ga.js`, com o id no `data-ga`).
+  - Script de outro domínio (ex.: AdSense) só roda depois de incluir o domínio no `scriptDirective`.
+  - Conferência depois do build: todo `<script>` embutido de `dist/` tem o hash na CSP (feito em 10/12: 1.547 páginas, 0 faltando).
+- **Código da lista fora da medição:** na `/l/<código>` o GA recebe `page_location` sem o código (`public/ga.js`), o
+  Pixel não carrega e a página tem `referrer: no-referrer` (a próxima página não recebe o endereço com o código).
+

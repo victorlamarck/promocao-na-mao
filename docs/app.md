@@ -147,7 +147,7 @@ vai como `extra` e aparece na hora; lojas, banner e comparação chegam em paral
 - "Adicionar" põe o item no grupo do **mercado da oferta** (sem comparar mercados no MVP);
   "Anotar item" cria item sem mercado.
 - Compartilhar: "Só ver" ou "Ver e marcar o que já pegou"; copiar link ou WhatsApp. Quem recebe
-  marca o que pegou e quem mandou vê na hora (Supabase Realtime, canal `lista-<id>`).
+  marca o que pegou e quem mandou vê na hora (Supabase Realtime, canal privado `lista-<id>`: só ouvir; migration 34 do privado).
 - "Esvaziar lista" (embaixo dos itens, com confirmação): `lista_esvaziar` (migration 18) tira todos os itens de uma vez;
   a lista e os links compartilhados continuam valendo (quem recebeu vê a lista vazia).
 - "Apagar minha lista" (no fim da folha de compartilhar, com confirmação): `lista_apagar` (migration 10);

@@ -1,3 +1,1 @@
-- Aviso quando sair versão nova do app, com botão para atualizar
-- Nova tela de Configurações com Fale com a gente, Aparência e Sobre o app
-- Veja a versão do app e deixe sua avaliação na loja
+- Mais segurança na lista compartilhada e na proteção contra robôs

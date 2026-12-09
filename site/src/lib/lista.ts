@@ -64,11 +64,12 @@ export class Lista {
     // Com a aba escondida (foi ao WhatsApp no mercado) a conexão cai e o aviso "mudou" se perde: ao voltar, relemos.
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.recarregarLogo(); });
     const { createClient } = await import('@supabase/supabase-js');
+    // Canal privado (migration 34 do privado): o banco deixa só ouvir; ninguém de fora manda aviso falso.
     this.canal = createClient(supabaseUrl, supabaseChave)
-      .channel(`lista-${id}`).on('broadcast', { event: 'mudou' }, () => this.recarregarLogo()).subscribe();
+      .channel(`lista-${id}`, { config: { private: true } }).on('broadcast', { event: 'mudou' }, () => this.recarregarLogo()).subscribe();
   }
 
-  // O canal é público (quem tem o link sabe o id): no máximo uma leitura por segundo, mesmo com rajada de avisos.
+  // No máximo uma leitura por segundo, mesmo com rajada de avisos.
   private espera: ReturnType<typeof setTimeout> | null = null;
   private recarregarLogo() {
     if (this.espera) return;
