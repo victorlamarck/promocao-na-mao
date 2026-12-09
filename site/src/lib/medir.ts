@@ -21,7 +21,8 @@ export function decidir(sim: boolean) {
 
 /** O snippet oficial da Meta (fbevents.js), só depois do aceite. */
 export function carregarPixel() {
-  if (!metaPixelId || w.fbq) return;
+  // Na lista recebida o endereço tem o código secreto, e o Pixel manda o endereço da página: lá ele não carrega.
+  if (!metaPixelId || w.fbq || location.pathname.startsWith('/l/')) return;
   const fbq = ((...a: unknown[]) => { if (fbq.callMethod) fbq.callMethod(...a); else fbq.queue.push(a); }) as Fbq;
   fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = [];
   w.fbq = fbq; w._fbq = fbq;

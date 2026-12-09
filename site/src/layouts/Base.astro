@@ -36,24 +36,17 @@ const idIos = idAppStore(lojaIos);
        No Android, a faixa equivalente é a #faixa-app abaixo. -->
   {idIos && <meta name="apple-itunes-app" content={`app-id=${idIos}, app-argument=${new URL(Astro.url.pathname, Astro.site)}`}>}
   {adsenseCliente && <meta name="google-adsense-account" content={adsenseCliente}>}
+  <!-- lista recebida: o endereço tem o código secreto; não vai como "referrer" para a próxima página nem para fora -->
+  {Astro.url.pathname.startsWith('/l/') && <meta name="referrer" content="no-referrer">}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;600;700;800&display=swap">
   {gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>}
   <!-- GA4 no modo de consentimento: sem aceite, sem cookie (contagem anônima); o aceite fica em src/lib/medir.ts -->
-  <script is:inline define:vars={{ gaId }}>
-    if (gaId) {
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
-      let aceito = null;
-      try { aceito = localStorage.getItem('consentimento'); } catch (e) { /* sem storage: sem aceite */ }
-      const v = aceito === 'sim' ? 'granted' : 'denied';
-      window.gtag('consent', 'default', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
-      window.gtag('js', new Date());
-      window.gtag('config', gaId);
-    }
-  </script>
+  <!-- arquivo do próprio site (public/ga.js), e não script embutido: a CSP (astro.config.mjs) libera 'self' e o Astro
+       não põe hash em script is:inline. Sem async: roda antes do resto, como o snippet oficial. -->
+  {gaId && <script is:inline src="/ga.js" data-ga={gaId}></script>}
 </head>
 <body>
   {!ehProd && <div class="faixa-dev">DEV</div>}
