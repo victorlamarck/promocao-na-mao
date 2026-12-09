@@ -13,6 +13,7 @@ import 'core/avaliacao.dart';
 import 'core/config.dart';
 import 'core/rotas.dart';
 import 'core/tema.dart';
+import 'core/versao.dart';
 import 'features/anuncios/admob.dart' if (dart.library.js_interop) 'features/anuncios/adsense_web.dart';
 import 'features/anuncios/anuncios.dart';
 import 'features/avisos/avisos.dart';
@@ -46,6 +47,8 @@ Future<void> main() async {
   await contarAbertura(); // depois do primeiraVez(), que olha se não há nada gravado
   await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseChavePublica);
   await carregarAparencia();
+  await lerVersao();
+  procurarVersaoNova(); // sem await: a faixa "Tem versão nova" aparece na Início quando a loja responder
   Lista.minha.iniciar(); // sem await: o app abre enquanto a lista carrega
   iniciarAdsense();
   carregarVendidos(); // sem await: os anúncios vendidos chegam antes de a pessoa rolar até o 1º espaço

@@ -157,10 +157,32 @@ vai como `extra` e aparece na hora; lojas, banner e comparação chegam em paral
 
 ## Fale com a gente (sugestões e problemas)
 
-Ícone de mensagem na Início → folha "Fale com a gente" (`features/sugestao/`): Sugestão ou Problema no app, texto
+Configurações (engrenagem da Início) → "Fale com a gente" (`features/sugestao/`): Sugestão ou Problema no app, texto
 (até 1.000) e WhatsApp/e-mail opcional → `enviar_sugestao` (migration 19 do privado; tabela `sugestao`, lida no
-painel do Supabase). Vai junto a versão do app (`versaoDoApp`: a esteira Android passa `--dart-define=VERSAO`;
-build local = "dev") e a plataforma. Está na política de privacidade do site.
+painel do Supabase). Vai junto a versão do app (`versaoDoApp` em `core/versao.dart`, lida do próprio app; "0.12.0+25")
+e a plataforma. Está na política de privacidade do site.
+
+## Configurações (`features/configuracoes/`)
+
+O topo da Início tem só o sino de **Meus avisos** e a engrenagem de **Configurações**, lado a lado. A engrenagem abre
+uma folha de baixo com um menu: **Fale com a gente**, **Aparência** (tema e cor) e **Sobre o app**. Cada item troca o
+conteúdo **dentro da mesma folha** (seta para voltar ao menu), sem fechar e abrir outra: `AnimatedSize` acompanha a
+altura e `AnimatedSwitcher` esmaece o conteúdo. O voltar do Android numa tela de dentro volta ao menu; no menu, fecha.
+A folha abre no navegador raiz (`useRootNavigator`), por cima da barra de abas.
+
+"Sobre o app" mostra a **versão** instalada ("Versão 0.13.0", com **Atualizar** quando a loja tem uma mais nova),
+**Avaliar o app** (abre a avaliação na loja, sempre; só no app da Play ou da App Store) e a política de privacidade.
+O pedido automático de avaliação (`core/avaliacao.dart`) continua igual.
+
+## Versão nova na loja (`core/versao.dart`)
+
+Ao abrir, o app pergunta à loja se há versão mais nova e, se houver, mostra na Início a faixa "Tem versão nova
+do app" (Atualizar / Agora não; "Agora não" esconde por 3 dias). Nada no banco: publicar na loja já basta.
+- **Android:** a própria Play responde (`in_app_update`); "Atualizar" abre a tela de atualização da Play sem sair
+  do app. Só funciona no app instalado pela Play (no `flutter run` e no release dev, nunca aparece).
+- **iPhone:** a busca pública da Apple (`itunes.apple.com/lookup?bundleId=...&country=br`) dá a versão publicada;
+  compara número a número com a do app. TestFlight não conta (a busca só vê a App Store).
+- Eventos no Analytics: `versao_nova_vista`, `versao_nova_atualizar`, `versao_nova_dispensada`, `avaliar_na_loja`.
 
 ## Comparação entre mercados (decisão de 22/10/2026)
 
