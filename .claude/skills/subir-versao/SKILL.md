@@ -1,6 +1,6 @@
 ---
 name: subir-versao
-description: Sobe uma versão nova do app para o teste interno da Play e o TestFlight. Atualiza os branches, vê o que mudou desde a última versão, escreve as notas (release.txt e versions.txt), testa o release no celular do dev, abre os PRs e acompanha as esteiras Android e iOS, que publicam sozinhas quando a versão nova chega ao main. Use quando o dev disser "subir versão", "nova versão do app", "gerar o .aab" ou rodar /subir-versao.
+description: Sobe uma versão nova do app para o teste interno da Play e o TestFlight. Atualiza os branches, vê o que mudou desde a última versão, escreve as notas (release.txt e versions.txt), testa o release no emulador (sozinho, sem pedir ao dev), abre os PRs e acompanha as esteiras Android e iOS, que publicam sozinhas quando a versão nova chega ao main. Use quando o dev disser "subir versão", "nova versão do app", "gerar o .aab" ou rodar /subir-versao.
 argument-hint: "[X.Y.Z]"
 ---
 
@@ -49,15 +49,19 @@ A esteira Android recusa se o topo do `versions.txt` não for `v` + a versão do
 ## 4. Testar antes (o que só quebra no release)
 
 1. `cd app && flutter analyze && flutter test` — tudo verde.
-2. Release no celular **(dev: o Pixel está ligado no cabo com depuração USB?)**. Erros do R8 (WorkManager, JNI do
-   shared_preferences, ANR) só aparecem no build de release; o flavor dev passa pelo mesmo R8 sem mexer no app da Play:
+2. Release no **emulador, feito por você**: nunca peça ao dev para testar (regra dele, 10/12/2026). Abra o emulador
+   (`flutter emulators --launch Medium_Phone_API_37.0`; com outro aparelho no cabo, use `adb -s emulator-5554`).
+   Erros do R8 (WorkManager, JNI do shared_preferences, ANR) só aparecem no build de release; o flavor dev passa pelo
+   mesmo R8 sem mexer no app da Play:
    - config temporária **fora do git** (pasta temporária da sessão) com `FLAVOR=dev`, `SUPABASE_URL` do Supabase de dev
      (`https://tqhhizuthfqhmtiilhiq.supabase.co`) e a chave publishable dele (MCP `supabase` → `get_publishable_keys`);
    - `flutter build apk --release --flavor dev --dart-define-from-file=<essa config>` e `adb install -r` o APK;
-   - **(dev)** abrir, trocar a cor, fechar e reabrir (a cor fica), rolar até o anúncio de teste, abrir uma oferta,
+   - abrir, trocar a cor, fechar e reabrir (a cor fica), rolar até o anúncio de teste, abrir uma oferta,
      adicionar à lista, abrir sem internet, e mexer no que esta versão mudou;
    - `adb logcat -d` e contar `ANR in`, `FATAL EXCEPTION` e `NoSuchMethodError`: tem de dar **0**.
-   Sem celular: diga que o teste do release ficou de fora e que esse é o risco, e só siga se o dev mandar.
+   No PC do dev o Windows (Smart App Control) pode bloquear o Flutter local no release: compile no Docker
+   (`ghcr.io/cirruslabs/flutter`, com o SDK na versão do projeto e o `.jks` montado só leitura) e instale no emulador.
+   O que o emulador não cobrir: diga o que ficou sem teste e por quê, sem passar o teste para o dev.
 3. Pacotes travados de propósito no pubspec (`shared_preferences_android`, `webview_flutter_wkwebview`): não atualize.
 
 ## 5. PRs (o dev faz os merges)
@@ -82,5 +86,5 @@ A esteira Android recusa se o topo do `versions.txt` não for `v` + a versão do
 
 ## 7. Fechar
 
-Resumo: versão, o que entrou, resultado do teste no celular (ou que ficou de fora), link da execução da esteira e
+Resumo: versão, o que entrou, resultado do teste no emulador (e o que ficou sem teste), link da execução da esteira e
 o que falta no Play Console. Lembre de olhar o Crashlytics da versão nova depois que ela chegar aos celulares.

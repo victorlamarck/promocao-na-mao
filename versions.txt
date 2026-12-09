@@ -1,3 +1,8 @@
+v 0.13.1
+
+- Mais segurança na lista compartilhada e na proteção contra robôs
+_______________________________________________________________________________________________________________________
+
 v 0.13.0
 
 - Aviso quando sair versão nova do app, com botão para atualizar

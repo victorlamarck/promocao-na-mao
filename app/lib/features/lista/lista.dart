@@ -160,11 +160,12 @@ class Lista extends ChangeNotifier {
   /// volta sozinho, mas sem ele): ao voltar para o app, relemos a lista.
   void _ouvir() {
     if (_canal != null || id == null) return;
-    _canal = _db.channel('lista-$id')..onBroadcast(event: 'mudou', callback: (_) => _recarregarLogo())..subscribe();
+    // Canal privado (migration 34 do privado): o banco deixa só ouvir; ninguém de fora manda aviso falso.
+    _canal = _db.channel('lista-$id', opts: const RealtimeChannelConfig(private: true))..onBroadcast(event: 'mudou', callback: (_) => _recarregarLogo())..subscribe();
     _vida ??= AppLifecycleListener(onResume: _recarregarLogo);
   }
 
-  // O canal é público (quem tem o link sabe o id): no máximo uma leitura por segundo, mesmo com rajada de avisos.
+  // No máximo uma leitura por segundo, mesmo com rajada de avisos.
   Timer? _espera;
   void _recarregarLogo() {
     if (_espera?.isActive ?? false) return;

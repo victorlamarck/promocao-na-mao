@@ -23,7 +23,9 @@ Só leitura pela chave publishable (RLS) e funções `security definer`; nada es
   = última importação), `anuncio_vigente` (`link_url` montado pelo banco a partir da `acao`, migration 32); tabelas `loja` (lat/lng), `produto` e `rede` (nomes na tela "Meus avisos").
 - Funções: `buscar_ofertas(termo)`, `anuncio_registrar(origem, contagens)` (vistos e cliques dos anúncios vendidos, migration 32), `secoes_da_rede(slug)`,
   `comparar_oferta(oferta_id)` (`{mesmo, similares}`, linhas da `oferta_lista` + `preco_comparado`/`unidade_comparada`), `historico_produto(produto_id)` (períodos de preço dos últimos 90 dias por mercado, migration 29: gráfico na tela da oferta do app; o site mostra só uma prévia borrada), `lista_criar`, `lista_ler`,
-  `lista_adicionar`, `lista_quantidade`, `lista_marcar`, `lista_nomear`, `lista_esvaziar`, `lista_apagar`, `lista_comparar` (total da lista em cada mercado, migration 24), `lista_ler` com `produto_codigo` nos itens (migration 25), `enviar_sugestao(tipo, texto, contato, versao, plataforma)`. Tempo real: canal `lista-<id>`.
+  `lista_adicionar`, `lista_quantidade`, `lista_marcar`, `lista_nomear`, `lista_esvaziar`, `lista_apagar`, `lista_comparar` (total da lista em cada mercado, migration 24), `lista_ler` com `produto_codigo` nos itens (migration 25), `enviar_sugestao(tipo, texto, contato, versao, plataforma)`. Tempo real: canal **privado** `lista-<id>` (`private: true`; só ouvir, migration 34).
+- **Cotas por IP** (migration 34): `lista_criar` 20/h, `lista_adicionar` 300/h, `enviar_sugestao` 5/h, `historico_produto` 300/h
+  (passou: erro "muitas ações seguidas"); `anuncio_registrar` ignora o excesso (500 vistos e 30 cliques por IP e dia).
 - Mudança na API: primeiro o PR com a migration no repositório privado, depois o PR aqui.
 - Regras: "hoje" no fuso America/Sao_Paulo; ofertas vencidas são apagadas do banco todo dia.
 
