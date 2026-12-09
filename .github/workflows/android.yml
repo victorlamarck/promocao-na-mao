@@ -99,10 +99,7 @@ jobs:
           mkdir -p ../novidades && tr -d '\r' < ../release.txt > ../novidades/whatsnew-pt-BR
       - run: flutter pub get
       - run: flutter test
-      # VERSAO: vai junto com as sugestões e relatos de problema do app (config.dart)
-      - run: |
-          flutter build appbundle --release --flavor prod --dart-define-from-file=config/prod.json \
-            --dart-define=VERSAO=$(sed -n 's/^version: *//p' pubspec.yaml)
+      - run: flutter build appbundle --release --flavor prod --dart-define-from-file=config/prod.json
       - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

@@ -8,14 +8,15 @@ import '../../core/localizacao.dart';
 import '../../core/modelos.dart';
 import '../../core/paginador.dart';
 import '../../core/tema.dart';
+import '../../core/versao.dart';
 import '../../core/widgets.dart';
 import '../avisos/avisos.dart';
+import '../configuracoes/configuracoes.dart';
 import '../anuncios/anuncios.dart';
 import '../anuncios/espaco_anuncio.dart';
 import '../busca/busca_page.dart';
 import '../lista/lista.dart';
 import '../mercado/mercados_page.dart';
-import '../sugestao/fale_com_a_gente.dart';
 
 final _db = Supabase.instance.client;
 
@@ -45,6 +46,7 @@ class _InicioPageState extends State<InicioPage> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             sliver: SliverList.list(children: [
               _Cabecalho(_mercados),
+              const _VersaoNova(),
               const SizedBox(height: 12),
               SearchBar(
                 hintText: 'Buscar: arroz, café, cerveja…',
@@ -71,7 +73,7 @@ class _InicioPageState extends State<InicioPage> {
 
 typedef _Mercados = Future<(List<Rede>, Map<int, double>)>;
 
-/// Nome do app, "atualizado há…" (o encarte mais novo) e os botões de sugestão e de cor.
+/// Nome do app, "atualizado há…" (o encarte mais novo) os botões de avisos e de configurações.
 class _Cabecalho extends StatelessWidget {
   const _Cabecalho(this.mercados);
   final _Mercados mercados;
@@ -97,10 +99,49 @@ class _Cabecalho extends StatelessWidget {
       ),
       if (avisosDisponiveis)
         IconButton(tooltip: 'Meus avisos', onPressed: () => context.push('/avisos'), icon: const Icon(Icons.notifications_none)),
-      IconButton(tooltip: 'Sugestão ou problema no app', onPressed: () => faleComAGente(context), icon: const Icon(Icons.feedback_outlined)),
-      IconButton(tooltip: 'Cor e tema do app', onPressed: () => _escolherCor(context), icon: const Icon(Icons.palette_outlined)),
+      IconButton(tooltip: 'Configurações', onPressed: () => abrirConfiguracoes(context), icon: const Icon(Icons.settings_outlined)),
     ]);
   }
+}
+
+/// Faixa "Tem versão nova do app" (core/versao.dart): só quando a loja tem versão mais nova.
+class _VersaoNova extends StatelessWidget {
+  const _VersaoNova();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: versaoNova,
+        builder: (context, nova, _) {
+          if (!nova) return const SizedBox.shrink();
+          final c = context.cores;
+          return Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Card(
+              margin: EdgeInsets.zero,
+              color: c.primaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(spacing: 12, children: [
+                    Icon(Icons.system_update, color: c.onPrimaryContainer),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Tem versão nova do app', style: fredoka(16, cor: c.onPrimaryContainer)),
+                        Text('Atualize para ter as novidades e correções.',
+                            style: TextStyle(fontSize: 13, color: c.onPrimaryContainer)),
+                      ]),
+                    ),
+                  ]),
+                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                    TextButton(onPressed: dispensarVersaoNova, child: const Text('Agora não')),
+                    FilledButton(onPressed: atualizarApp, child: const Text('Atualizar')),
+                  ]),
+                ]),
+              ),
+            ),
+          );
+        },
+      );
 }
 
 /// Mercados perto, numa fileira que rola de lado, e "Ver todos".
@@ -308,62 +349,6 @@ class _FolhaAnotarState extends State<_FolhaAnotar> {
         ),
       );
 }
-
-void _escolherCor(BuildContext context) => showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: 16, children: [
-          Text('Aparência', style: fredoka(22)),
-          const Text('Tema', style: TextStyle(fontWeight: FontWeight.w700)),
-          ValueListenableBuilder(
-            valueListenable: temaDoApp,
-            builder: (context, atual, _) => SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<ThemeMode>(
-                showSelectedIcon: false,
-                // sem ícone: "Automático" quebrava em duas linhas num celular de 412 dp
-                segments: const [
-                  ButtonSegment(value: ThemeMode.system, label: Text('Automático')),
-                  ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
-                  ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
-                ],
-                selected: {atual},
-                onSelectionChanged: (s) => escolherTemaDoApp(s.first),
-              ),
-            ),
-          ),
-          const Text('Cor', style: TextStyle(fontWeight: FontWeight.w700)),
-          ValueListenableBuilder(
-            valueListenable: corDoApp,
-            builder: (context, atual, _) => Wrap(spacing: 12, children: [
-              for (final (cor, nome) in coresDoApp)
-                // O círculo mostra a cor que o app usa neste tema (no escuro o grafite sumia no fundo).
-                if (temaApp(cor, Theme.of(context).brightness).colorScheme case final esquema)
-                Semantics(
-                  label: 'Usar $nome',
-                  selected: atual == cor,
-                  button: true,
-                  child: InkResponse(
-                    onTap: () => escolherCorDoApp(cor),
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: esquema.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: atual == cor ? Theme.of(context).colorScheme.onSurface : Colors.transparent, width: 3),
-                      ),
-                      child: atual == cor ? Icon(Icons.check, color: esquema.onPrimary) : null,
-                    ),
-                  ),
-                ),
-            ]),
-          ),
-        ]),
-      ),
-    );
 
 /// Mercado na fileira da Início, compacto: logo, nome e distância (o encarte e o clube ficam na aba Mercados).
 class _ChipMercado extends StatelessWidget {
