@@ -1,6 +1,11 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  errors:
+    # Flutter 3.50 marcou package:flutter/material.dart como obsoleto (vai para o pacote material_ui).
+    # A troca muda os tipos do tema e pede ponte para os pacotes de fora: fica para um PR próprio.
+    # Ao migrar, tirar esta linha.
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - web/**

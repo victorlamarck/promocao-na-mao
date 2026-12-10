@@ -435,7 +435,9 @@ Notifications service (APNs)** → baixar o `.p8` (uma vez só) e anotar o **Key
 - **Crashlytics** (`main.dart`): erros do Flutter e da plataforma viram relatório no console do Firebase do
   flavor. Plugin Gradle `com.google.firebase.crashlytics`.
 - **Analytics**: uma "tela vista" por troca de rota com o **molde** do caminho (`/l/:codigo`, `/oferta/:id`),
-  nunca o caminho real, que levaria o código secreto da lista. **Sem ID de publicidade**: o manifest remove a
+  nunca o caminho real, que levaria o código secreto da lista. A rota vem de `rotas.state` (a do topo): o
+  `currentConfiguration.fullPath` do go_router ignora as telas abertas com `push` (oferta, mercado), que até a
+  0.13.2 não apareciam como tela vista. **Sem ID de publicidade**: o manifest remove a
   permissão `AD_ID` e desliga `google_analytics_adid_collection_enabled`.
 - **Eventos de ação** (`evento()` e `eventoUmaVezPorTela()` em `core/analytics.dart`; o que é contado ao aparecer
   conta uma vez por tela, e a troca de rota zera a conta):
@@ -452,9 +454,30 @@ Notifications service (APNs)** → baixar o `.p8` (uma vez só) e anotar o **Key
   | `anuncie_aqui_clique` | tocou em "Anuncie aqui" | `espaco` |
   | `cupom_copiado` | copiou o cupom do anúncio (`cupom_codigo`/`cupom_regra` da `anuncio_vigente`, migration 30 do privado; vale até o `fim`) | `anuncio_id` |
   | `dica_vista` / `dica_usada` | dica de uma vez só na tela da oferta apareceu / a pessoa tocou em "Avisar" nela (`features/oferta/dica.dart`; vista fica guardada como `dica_<id>`) | `dica` (sino/grafico) |
+  | `oferta_aberta` | abriu a tela de uma oferta (1 vez por abertura, quando já se sabe o mercado) | `origem` (inicio/busca/mercado/oferta = comparação/lista/aviso/link), `mercado` |
+  | `oferta_compartilhada` | copiou o link da oferta | `mercado` |
+  | `parecidos_ver_mais` | tocou em "Ver mais N parecidos" na comparação | `quantos` |
+  | `encarte_aberto` | tocou em "Ver o encarte completo" na oferta | `mercado` |
+  | `grafico_periodo` / `grafico_tocado` | trocou o período do gráfico / tocou ou arrastou no gráfico (1 vez por tela) | `periodo` (7D/15D/30D/90D) |
+  | `ver_mais` | tocou em "Ver mais ofertas" (quantas páginas a pessoa rola) | `tela` |
+  | `busca_filtro` / `busca_ordem` | aplicou os filtros da busca / trocou a ordem | `mercados` (quantos), `sem_atacado` / `ordem` |
+  | `categoria_filtrada` | mudou as categorias da Início | `quantas` |
+  | `secao_filtrada` | escolheu uma seção do encarte na página do mercado | `mercado`, `secao` |
+  | `item_marcado` | marcou um item como pego (1 vez por tela: a lista usada no mercado) | `tela` (lista/lista_recebida) |
+  | `mapa_do_mercado` | abriu o mapa do mercado pela lista (foi às compras) | `mercado` |
+  | `lista_esvaziada` | esvaziou a lista | `itens` |
+  | `lista_recebida_terminou` | quem recebeu a lista tocou em "Avisar que terminei" | `faltando` |
+  | `boas_vindas_fim` | fechou as boas-vindas | `como` (pulou/concluiu), `tela` (em qual das telas) |
+  | `inicio_carregado` | 1ª carga das ofertas da Início desde que o app abriu | `tempo` (ate_1s/1_a_3s/3_a_6s/mais_6s), `resultado` (ok/vazio/erro) |
+  | `erro_carregar` / `erro_tentar` | apareceu "Não conseguimos carregar" (1 vez por tela) / tocou em "Tentar de novo" | `tela` |
+  | `cor_escolhida` / `tema_escolhido` | trocou a cor / o tema do app | `cor` (nome) / `tema` (system/light/dark) |
+  | `sugestao_enviada` | enviou o "Fale com a gente" (só o tipo; texto e contato nunca vão ao Analytics) | `tipo` |
   | `avaliacao_pedida` | o app pediu avaliação na loja (`core/avaliacao.dart`, pacote `in_app_review`): só da 2ª abertura em diante, no máximo 1 vez a cada 90 dias, depois de copiar o link da lista ou ver quanto ela sai em cada mercado. As lojas ainda decidem se a janela aparece | `momento` (compartilhou/comparacao) |
 
   Para filtrar pelos parâmetros no console, cadastrá-los como dimensões personalizadas do GA4.
+  A origem da oferta vem de `core/analytics.dart`: o `main.dart` guarda a tela anterior a cada troca de rota
+  (`novaTela`), o aviso marca `veioDeAviso()` e a oferta sem tela atrás (`!context.canPop()`) conta como `link`.
+  Nada pessoal nos parâmetros: sem termo da busca, sem nome de item, sem texto digitado.
 - Declarados na política de privacidade e em `docs/loja/seguranca-dos-dados.md`.
 
 ## Fontes

@@ -131,6 +131,7 @@ class _ListaPageState extends State<ListaPage> {
       ),
     );
     if (sim != true || !context.mounted) return;
+    evento('lista_esvaziada', {'itens': n});
     try {
       await Lista.minha.esvaziar();
       if (context.mounted) avisar(context, 'Lista esvaziada', verLista: false);

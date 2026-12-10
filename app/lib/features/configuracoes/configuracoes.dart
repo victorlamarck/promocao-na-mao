@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/analytics.dart';
 import '../../core/config.dart';
 import '../../core/tema.dart';
 import '../../core/versao.dart';
@@ -115,7 +116,10 @@ class _Aparencia extends StatelessWidget {
               ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
             ],
             selected: {atual},
-            onSelectionChanged: (s) => escolherTemaDoApp(s.first),
+            onSelectionChanged: (s) {
+              evento('tema_escolhido', {'tema': s.first.name});
+              escolherTemaDoApp(s.first);
+            },
           ),
         ),
       ),
@@ -131,7 +135,10 @@ class _Aparencia extends StatelessWidget {
               selected: atual == cor,
               button: true,
               child: InkResponse(
-                onTap: () => escolherCorDoApp(cor),
+                onTap: () {
+                  evento('cor_escolhida', {'cor': nome});
+                  escolherCorDoApp(cor);
+                },
                 child: Container(
                   width: 48,
                   height: 48,

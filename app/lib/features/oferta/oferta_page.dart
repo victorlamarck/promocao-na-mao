@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/analytics.dart';
 import '../../core/config.dart';
 import '../../core/formato.dart';
 import '../../core/modelos.dart';
@@ -35,11 +36,27 @@ class _OfertaPageState extends State<OfertaPage> {
   List<String>? _lojas; // null = ainda chegando
   final _espacos = EspacosDaTela('banner', 'oferta');
   var _comparacao = const Comparacao.vazia();
+  String? _origem; // de onde a oferta foi aberta (evento oferta_aberta)
+  var _contou = false;
 
   @override
   void initState() {
     super.initState();
     _carregar();
+    // depois do 1º quadro: a troca de rota já foi registrada (main.dart) e dá para saber se há tela atrás
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _origem = origemDaTela(abertaDireto: !context.canPop());
+      _contarAbertura();
+    });
+  }
+
+  /// oferta_aberta: uma vez, quando já se sabe de onde veio e de qual mercado é a oferta.
+  void _contarAbertura() {
+    final o = _o, origem = _origem;
+    if (_contou || o == null || origem == null) return;
+    _contou = true;
+    evento('oferta_aberta', {'origem': origem, 'mercado': o.redeSlug});
   }
 
   /// A resposta pode chegar depois de a pessoa voltar: setState aí derrubava o app.
@@ -56,6 +73,7 @@ class _OfertaPageState extends State<OfertaPage> {
         _o = o;
         _venceu = o == null; // venceu ou não existe
       });
+      _contarAbertura();
       if (o != null && widget.oferta == null) _carregarLojas(o);
     }, onError: (_) => _mudar(() => _erro = _o == null)); // sem internet: fica a do card, se tiver
     if (widget.oferta case final o?) _carregarLojas(o);
@@ -98,6 +116,7 @@ class _OfertaPageState extends State<OfertaPage> {
             icon: const Icon(Icons.share_outlined),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: linkDoSite('/oferta/${widget.id}')));
+              evento('oferta_compartilhada', {'mercado': ?o?.redeSlug});
               avisar(context, 'Link copiado. É só colar no WhatsApp.', verLista: false);
             },
           ),
@@ -207,7 +226,12 @@ class _Detalhe extends StatelessWidget {
       ),
       _EmOutrosMercados(o, comparacao),
       const SizedBox(height: 8),
-      TextButton(onPressed: () => context.push('/mercado/${o.redeSlug}'), child: Text('Ver o encarte completo do ${o.redeNome}')),
+      TextButton(
+          onPressed: () {
+            evento('encarte_aberto', {'mercado': o.redeSlug});
+            context.push('/mercado/${o.redeSlug}');
+          },
+          child: Text('Ver o encarte completo do ${o.redeNome}')),
       const SizedBox(height: 12),
       ?banner,
     ]);
@@ -255,7 +279,10 @@ class _EmOutrosMercadosState extends State<_EmOutrosMercados> {
         ...grade(_todos ? similares : similares.take(_visiveis)),
         if (!_todos && similares.length > _visiveis)
           TextButton(
-              onPressed: () => setState(() => _todos = true),
+              onPressed: () {
+                evento('parecidos_ver_mais', {'quantos': similares.length - _visiveis});
+                setState(() => _todos = true);
+              },
               child: Text('Ver mais ${similares.length - _visiveis} parecidos')),
       ],
     ]);
