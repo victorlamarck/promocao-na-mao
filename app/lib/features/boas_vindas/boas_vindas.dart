@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/analytics.dart';
 import '../../core/tema.dart';
 
 // Garante o aparelho "não vazio" mesmo se a primeira abertura foi sem internet (nada mais gravado).
@@ -57,6 +58,8 @@ class _BoasVindasState extends State<BoasVindas> {
   }
 
   Future<void> _fechar() async {
+    final concluiu = _pagina == BoasVindas.telas.length - 1;
+    evento('boas_vindas_fim', {'como': concluiu ? 'concluiu' : 'pulou', 'tela': _pagina + 1});
     setState(() => _visivel = false);
     widget.aoFechar?.call();
     await (await SharedPreferences.getInstance()).setBool(_chave, true);

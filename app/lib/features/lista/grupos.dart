@@ -79,8 +79,11 @@ class _Grupo extends StatelessWidget {
                 IconButton(
                   tooltip: 'Ver ${primeiro.redeNome} no mapa',
                   icon: const Icon(Icons.map_outlined),
-                  onPressed: () => launchUrl(Uri.parse(
-                      'https://www.google.com/maps/search/${Uri.encodeComponent('${primeiro.redeNome} Governador Valadares')}')),
+                  onPressed: () {
+                    evento('mapa_do_mercado', {'mercado': primeiro.redeSlug ?? primeiro.redeNome!});
+                    launchUrl(Uri.parse(
+                        'https://www.google.com/maps/search/${Uri.encodeComponent('${primeiro.redeNome} Governador Valadares')}'));
+                  },
                 ),
             ]),
           ),
@@ -106,7 +109,13 @@ class _Item extends StatelessWidget {
         Checkbox(
           value: item.pego,
           semanticLabel: item.pego ? 'Desmarcar ${item.texto}' : 'Marcar ${item.texto} como pego',
-          onChanged: lista.podeMarcar ? (v) => tentarNaLista(context, () => lista.marcar(item, v!)) : null,
+          onChanged: lista.podeMarcar
+              ? (v) {
+                  // a lista sendo usada no mercado: conta 1 vez por tela (não cada item marcado)
+                  if (v == true) eventoUmaVezPorTela('item_marcado', '', {'tela': nomeDaTela()});
+                  tentarNaLista(context, () => lista.marcar(item, v!));
+                }
+              : null,
         ),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/analytics.dart';
 import '../../core/versao.dart';
 import '../../core/widgets.dart';
 
@@ -39,6 +40,7 @@ class _FaleComAGenteState extends State<FaleComAGente> {
         'versao': versaoDoApp,
         'plataforma': kIsWeb ? 'web' : defaultTargetPlatform.name,
       });
+      evento('sugestao_enviada', {'tipo': _tipo}); // só o tipo: o texto e o contato nunca vão ao Analytics
       if (!mounted) return;
       avisar(context, 'Obrigado! Recebemos sua mensagem.', verLista: false);
       Navigator.pop(context);

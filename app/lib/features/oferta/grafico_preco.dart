@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/analytics.dart';
 import '../../core/formato.dart';
 import '../../core/tema.dart';
 import 'dica.dart';
@@ -137,6 +138,7 @@ class _CartaoGraficoPrecoState extends State<CartaoGraficoPreco> {
     final maximo = precos.isEmpty ? 0.0 : precos.reduce((a, b) => a > b ? a : b);
 
     void tocar(Offset ponto, double largura) {
+      eventoUmaVezPorTela('grafico_tocado', '', {'periodo': '${_dias}D'});
       final i = ((ponto.dx - _Pintor.margemEsq) / (largura - _Pintor.margemEsq) * _dias).floor().clamp(0, _dias - 1);
       setState(() => _dia = inicio.add(Duration(days: i)));
     }
@@ -171,6 +173,7 @@ class _CartaoGraficoPrecoState extends State<CartaoGraficoPreco> {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 onSelectionChanged: (s) => setState(() {
+                  evento('grafico_periodo', {'periodo': '${s.first}D'});
                   _dias = s.first;
                   _dia = null;
                 }),

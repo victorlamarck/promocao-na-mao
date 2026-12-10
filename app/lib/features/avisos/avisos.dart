@@ -72,6 +72,7 @@ void _abrir(RemoteMessage m) {
   final rota = m.data['rota'];
   if (rota is String && (rota.startsWith('/mercado/') || rota.startsWith('/oferta/'))) {
     evento('notificacao_aberta', {'tipo': rota.startsWith('/mercado/') ? 'mercado' : 'produto'});
+    veioDeAviso(); // a oferta aberta conta com origem "aviso"
     rotas.push(rota);
   }
 }

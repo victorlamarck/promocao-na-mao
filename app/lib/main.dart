@@ -89,10 +89,17 @@ Future<void> main() async {
 void _telasNoAnalytics() {
   String? ultima;
   rotas.routerDelegate.addListener(() {
-    final tela = rotas.routerDelegate.currentConfiguration.fullPath;
-    if (tela.isEmpty || tela == ultima) return;
-    ultima = tela;
-    novaTela(); // tela nova: o que é contado ao aparecer conta de novo
+    if (rotas.routerDelegate.currentConfiguration.isEmpty) return;
+    // rotas.state = a rota do topo, inclusive as abertas com push (oferta, mercado); o fullPath da
+    // currentConfiguration ignora as do push e só via as trocas de aba
+    final rota = rotas.state;
+    final tela = rota.fullPath ?? '';
+    // compara o caminho de verdade (só aqui dentro, nunca enviado): oferta aberta da comparação de outra oferta
+    // tem o mesmo molde ("/oferta/:id") e também é tela nova
+    final caminho = rota.uri.path;
+    if (tela.isEmpty || caminho == ultima) return;
+    ultima = caminho;
+    novaTela(tela); // tela nova: o que é contado ao aparecer conta de novo; guarda de onde veio
     FirebaseAnalytics.instance.logScreenView(screenName: tela);
   });
 }

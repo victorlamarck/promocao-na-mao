@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/analytics.dart';
 import '../../core/cache.dart';
 import '../../core/formato.dart';
 import '../../core/localizacao.dart';
@@ -194,10 +195,22 @@ class _OfertasDeHojeState extends State<_OfertasDeHoje> {
   });
   final _espacos = EspacosDaTela('feed', 'inicio');
 
+  /// inicio_carregado: só a 1ª carga desde que o app abriu (trocar de aba e voltar não conta de novo).
+  static var _medido = false;
+
   @override
   void initState() {
     super.initState();
-    recarregar();
+    final relogio = Stopwatch()..start();
+    recarregar().whenComplete(() {
+      if (_medido) return;
+      _medido = true;
+      // quanto a pessoa espera até ver as ofertas (com o cache do disco, quase na hora) e se elas vieram
+      evento('inicio_carregado', {
+        'tempo': faixaDeTempo(relogio.elapsed),
+        'resultado': _ofertas.erro ? 'erro' : (_ofertas.itens.isEmpty ? 'vazio' : 'ok'),
+      });
+    });
   }
 
   /// A resposta pode chegar depois de a pessoa trocar de aba: setState aí derrubava o app (Crashlytics 0.3.0).
@@ -212,6 +225,7 @@ class _OfertasDeHojeState extends State<_OfertasDeHoje> {
   }
 
   Future<void> _filtrar(Set<String> categorias) async {
+    evento('categoria_filtrada', {'quantas': categorias.length});
     setState(() => _categorias = categorias);
     _ofertas.reiniciar();
     await _ofertas.proxima(_atualizar);

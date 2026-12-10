@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'analytics.dart';
 import '../features/lista/lista.dart';
 import 'formato.dart';
 import 'modelos.dart';
@@ -527,7 +528,12 @@ class VerMais extends StatelessWidget {
         child: Center(
           child: carregando
               ? const CircularProgressIndicator()
-              : OutlinedButton(onPressed: onPressed, child: const Text('Ver mais ofertas')),
+              : OutlinedButton(
+                  onPressed: () {
+                    evento('ver_mais', {'tela': nomeDaTela()}); // quantas páginas a pessoa rola em cada tela
+                    onPressed();
+                  },
+                  child: const Text('Ver mais ofertas')),
         ),
       );
 }
@@ -539,11 +545,20 @@ class Erro extends StatelessWidget {
   final String texto;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, spacing: 12, children: [
-          Text(texto, textAlign: TextAlign.center),
-          FilledButton(onPressed: onTentar, child: const Text('Tentar de novo')),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    // onde as pessoas esbarram em erro (quase sempre sem internet); o build roda de novo, conta 1 vez por tela
+    eventoUmaVezPorTela('erro_carregar', '', {'tela': nomeDaTela()});
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(mainAxisSize: MainAxisSize.min, spacing: 12, children: [
+        Text(texto, textAlign: TextAlign.center),
+        FilledButton(
+            onPressed: () {
+              evento('erro_tentar', {'tela': nomeDaTela()});
+              onTentar();
+            },
+            child: const Text('Tentar de novo')),
+      ]),
+    );
+  }
 }

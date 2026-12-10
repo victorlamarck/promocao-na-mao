@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/analytics.dart';
 import '../../core/cache.dart';
 import '../../core/formato.dart';
 import '../../core/modelos.dart';
@@ -96,6 +97,7 @@ class _OfertasDoMercadoState extends State<_OfertasDoMercado> {
   }
 
   void _filtrar(String? secao) {
+    evento('secao_filtrada', {'mercado': widget.slug, 'secao': secao ?? 'Tudo'});
     setState(() => _secao = secao);
     _ofertas.reiniciar();
     _ofertas.proxima(_atualizar);
