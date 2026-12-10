@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -5,16 +8,44 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../core/config.dart';
 
 // Celular: o AdSense não roda em app; a rede do Google aqui é o AdMob (mesmos anunciantes e pagamento).
-// shortcut: no iPhone, sem a pergunta de rastreamento (ATT) o anúncio é só não personalizado (rende menos);
-// pôr o app_tracking_transparency se a receita do iPhone pesar.
 bool get _celular => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 bool get _ativo => _celular && (admobNativo.isNotEmpty || admobBloco.isNotEmpty);
 
 /// Altura do espaço do Google (o mesmo do anúncio vendido): reservada desde o começo, a lista não pula.
 const alturaDoEspaco = 110.0;
 
-void iniciarAdsense() {
-  if (_ativo) MobileAds.instance.initialize();
+/// Fica pronto quando o AdMob terminou de iniciar: os espaços só pedem anúncio depois (no iPhone, depois da
+/// resposta à pergunta de rastreamento, para o 1º pedido já sair personalizado se a pessoa permitiu).
+final _iniciado = Completer<void>();
+
+/// Inicia o AdMob. No iPhone, antes pergunta se o app pode rastrear (ATT, uma vez só por aparelho): sem o "Permitir"
+/// o Google só mostra anúncio não personalizado, que paga bem menos. [depoisDe]: na 1ª abertura, o fim das
+/// boas-vindas (a janela não aparece por cima delas).
+void iniciarAdsense({Future<void>? depoisDe}) {
+  if (!_ativo) return;
+  () async {
+    try {
+      if (defaultTargetPlatform == TargetPlatform.iOS) await _perguntarRastreamento(depoisDe);
+      await MobileAds.instance.initialize();
+    } catch (_) {
+      // sem AdMob: o espaço mostra a reserva ("Anuncie aqui") quando o anúncio falhar
+    } finally {
+      _iniciado.complete();
+    }
+  }();
+}
+
+Future<void> _perguntarRastreamento(Future<void>? depoisDe) async {
+  try {
+    if (await AppTrackingTransparency.trackingAuthorizationStatus != TrackingStatus.notDetermined) return;
+    await depoisDe;
+    // a Apple ignora o pedido com o app ainda abrindo: espera a 1ª tela e a animação de abertura (~1 s)
+    await WidgetsBinding.instance.endOfFrame;
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    await AppTrackingTransparency.requestTrackingAuthorization();
+  } catch (_) {
+    // sem resposta: segue com anúncio não personalizado
+  }
 }
 
 /// Espaço que é a vez do Google: anúncio nativo do AdMob (ou o banner, enquanto o prod não tem o bloco nativo), com o
@@ -69,8 +100,9 @@ class _BlocoAdmobState extends State<_BlocoAdmob> {
             size: AdSize.largeBanner, // 320×100
             request: const AdRequest(),
             listener: BannerAdListener(onAdLoaded: _carregou, onAdFailedToLoad: _falhouAoCarregar),
-          ))
-      ..load();
+          ));
+    final anuncio = _anuncio!;
+    _iniciado.future.then((_) => mounted ? anuncio.load() : null);
   }
 
   @override
