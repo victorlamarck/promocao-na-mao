@@ -191,6 +191,29 @@ void main() {
     novaTela();
   });
 
+  test('origem da oferta: a tela anterior, o link ou o aviso', () {
+    novaTela('/buscar');
+    novaTela('/oferta/:id');
+    expect(nomeDaTela(), 'oferta');
+    expect(origemDaTela(abertaDireto: false), 'busca');
+    expect(origemDaTela(abertaDireto: true), 'link'); // sem tela atrás: veio por link
+    novaTela('/oferta/:id'); // oferta aberta a partir da comparação de outra oferta
+    expect(origemDaTela(abertaDireto: false), 'oferta');
+    veioDeAviso(); // tocou na notificação: vale mais que a tela anterior, e só uma vez
+    expect(origemDaTela(abertaDireto: false), 'aviso');
+    expect(origemDaTela(abertaDireto: false), 'oferta');
+    expect(nomeDaTela('/mercado/:slug'), 'mercado');
+    expect(nomeDaTela('/l/:codigo'), 'lista_recebida');
+    novaTela();
+  });
+
+  test('tempo em faixas', () {
+    expect(faixaDeTempo(const Duration(milliseconds: 400)), 'ate_1s');
+    expect(faixaDeTempo(const Duration(milliseconds: 2999)), '1_a_3s');
+    expect(faixaDeTempo(const Duration(seconds: 3)), '3_a_6s');
+    expect(faixaDeTempo(const Duration(seconds: 9)), 'mais_6s');
+  });
+
   test('link de anúncio: só https abre', () {
     expect(linkDoAnuncio('https://bigmais.com.br/oferta')?.host, 'bigmais.com.br');
     for (final ruim in ['tel:33999999999', 'intent://x#Intent;end', 'javascript:alert(1)', 'http://x.com', 'https:', 'nada', '', null]) {

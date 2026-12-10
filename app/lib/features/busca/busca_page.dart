@@ -257,7 +257,10 @@ class _ResultadosState extends State<_Resultados> {
         ),
       ),
     );
-    if (aplicar == true && mounted) widget.onFiltros(mercados, semAtacado);
+    if (aplicar == true && mounted) {
+      evento('busca_filtro', {'mercados': mercados.length, 'sem_atacado': semAtacado ? 'sim' : 'nao'});
+      widget.onFiltros(mercados, semAtacado);
+    }
   }
 
   @override
@@ -279,7 +282,10 @@ class _ResultadosState extends State<_Resultados> {
               value: k.ordem,
               underline: const SizedBox.shrink(),
               items: [for (final o in _Ordem.values) DropdownMenuItem(value: o, child: Text(o.rotulo))],
-              onChanged: (v) => widget.onOrdem(v!),
+              onChanged: (v) {
+                evento('busca_ordem', {'ordem': v!.name});
+                widget.onOrdem(v);
+              },
             ),
           ]),
           Text(_total == null ? 'Buscando…' : '$_total ${_total == 1 ? 'oferta válida' : 'ofertas válidas'} hoje',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/analytics.dart';
 import '../../core/tema.dart';
 import '../../core/widgets.dart';
 import 'grupos.dart';
@@ -45,7 +46,10 @@ class _ListaRecebidaPageState extends State<ListaRecebidaPage> {
                       padding: const EdgeInsets.all(16),
                       child: FilledButton(
                         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                        onPressed: () => launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(pegos == total ? 'Terminei as compras da lista! ✔' : 'Terminei as compras. Faltou: ${l.itens.where((i) => !i.pego).map((i) => i.texto).join(', ')}')}')),
+                        onPressed: () {
+                          evento('lista_recebida_terminou', {'faltando': total - pegos});
+                          launchUrl(Uri.parse('https://wa.me/?text=${Uri.encodeComponent(pegos == total ? 'Terminei as compras da lista! ✔' : 'Terminei as compras. Faltou: ${l.itens.where((i) => !i.pego).map((i) => i.texto).join(', ')}')}'));
+                        },
                         child: Text(pegos == total ? 'Avisar ${quem ?? 'quem mandou'} que terminei' : 'Avisar que terminei (${total - pegos} faltando)'),
                       ),
                     ),
