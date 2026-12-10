@@ -84,10 +84,11 @@ class _BuscaPageState extends State<BuscaPage> {
         _consulta.nova(termo: _campo.text, mercados: mercados, semAtacado: semAtacado, ordem: ordem, categorias: categorias));
   }
 
-  /// Espera a pessoa parar de digitar (0,4 s) antes de buscar.
+  /// Espera a pessoa parar de digitar (2 s) antes de buscar: não vai ao banco a cada letra. O "buscar" do teclado
+  /// (onSubmitted) busca na hora.
   void _digitou(String _) {
     _espera?.cancel();
-    _espera = Timer(const Duration(milliseconds: 400), _buscar);
+    _espera = Timer(const Duration(seconds: 2), _buscar);
   }
 
   @override
@@ -203,9 +204,15 @@ class _ResultadosState extends State<_Resultados> {
     final k = widget.consulta;
     _registro?.cancel();
     if (k.termo.trim().isEmpty) return;
-    // sem o termo: a ficha da Play declara a busca como efêmera (docs/loja/seguranca-dos-dados.md, item 4)
-    _registro = Timer(const Duration(seconds: 2),
-        () => evento('busca', {if (_total != null) 'com_resultado': _total! > 0 ? 'sim' : 'nao'}));
+    // Analytics sem o termo. O termo vai só para a contagem agregada do banco (busca_registrar, migration 35):
+    // sem quem buscou, uma vez por aparelho e dia (docs/loja/seguranca-dos-dados.md, item 4)
+    _registro = Timer(const Duration(seconds: 2), () {
+      evento('busca', {if (_total != null) 'com_resultado': _total! > 0 ? 'sim' : 'nao'});
+      final semFiltro = k.mercados.isEmpty && k.categorias.isEmpty && !k.semAtacado; // "sem resultado" vale sem filtro
+      if (_total != null && semFiltro) {
+        _db.rpc('busca_registrar', params: {'termo': k.termo, 'com_resultado': _total! > 0}).catchError((_) => null);
+      }
+    });
   }
 
   /// Folha "Filtros": mercados (vários) e esconder atacado. Só vale ao tocar em "Ver ofertas".

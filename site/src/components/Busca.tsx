@@ -1,11 +1,12 @@
 // Resultado da busca (/buscar?q=...): roda no navegador, porque o termo é livre.
 import { useEffect, useState } from 'preact/hooks';
-import { buscar } from '../lib/api';
+import { buscar, registrarBusca } from '../lib/api';
 import type { Oferta } from '../lib/formato';
 import CardOferta from './CardOferta';
 
 interface Rede { slug: string; nome: string }
 const POR_PAGINA = 30;
+let registrada = false; // o termo conta uma vez por página aberta (o banco ainda junta por aparelho e dia)
 
 export default function Busca({ redes }: { redes: Rede[] }) {
   const termo = new URLSearchParams(location.search).get('q')?.trim() ?? '';
@@ -23,6 +24,8 @@ export default function Busca({ redes }: { redes: Rede[] }) {
       setOfertas((atuais) => (de === 0 ? r.ofertas : [...atuais, ...r.ofertas]));
       setTotal(r.total);
       setErro(false);
+      // "sem resultado" só vale sem filtro de mercado
+      if (de === 0 && !rede && !registrada) { registrada = true; registrarBusca(termo, r.total > 0); }
     } catch {
       setErro(true);
     }
