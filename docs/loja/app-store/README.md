@@ -36,7 +36,7 @@ encarte,promocao,supermercado,folheto,lista de compras,preço,desconto,governado
 **Marketing URL:** `https://www.promocaonamao.com.br`
 **Copyright:** `2026 VL Desenvolvimento e Tecnologia LTDA`
 
-**Description** (3418/4000; 30/11: sem o Mart Minas, que ainda não está no ar):
+**Description** (3431/4000; 10/12: com o Mart Minas, que entrou no site):
 <!-- início da descrição -->
 ```
 Descubra em qual mercado de Governador Valadares a sua compra sai mais barata. O Promoção na Mão junta as ofertas dos encartes dos supermercados da cidade num lugar só, compara os preços e avisa quando o produto que você quer entra em oferta.
@@ -45,6 +45,7 @@ MERCADOS QUE JÁ ESTÃO NO APP
 • Atacadão
 • Big Mais
 • Coelho Diniz
+• Mart Minas
 • Supermercados BH
 Outras redes da cidade vão entrar aos poucos. Sentiu falta de algum mercado? Toque em "Sugerir mercado" e conte pra gente.
 
