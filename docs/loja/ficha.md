@@ -2,7 +2,7 @@
 
 Texto pronto para colar no Play Console (*Crescimento → Presença na loja → Ficha principal da loja*).
 Idioma: português (Brasil). Contagens feitas com `node` (caracteres Unicode, como o Play conta).
-Escrito em 20/10/2026 e revisado em 21/10 (avisos, sinal fraco) e em 30/11 (sem o Mart Minas, que ainda não está no ar; volta à lista quando entrar). Se o app mudar (comparação de preços, AdMob),
+Escrito em 20/10/2026 e revisado em 21/10 (avisos, sinal fraco) em 30/11 (sem o Mart Minas, ainda fora do ar) e em 10/12 (o Mart Minas voltou: já está no site). Se o app mudar (comparação de preços, AdMob),
 revise a descrição, a classificação e o [seguranca-dos-dados.md](seguranca-dos-dados.md).
 
 ## Nome do app (máx. 30)
@@ -30,6 +30,7 @@ MERCADOS QUE JÁ ESTÃO NO APP
 • Atacadão
 • Big Mais
 • Coelho Diniz
+• Mart Minas
 • Supermercados BH
 Outras redes da cidade vão entrar aos poucos. Sentiu falta de algum mercado? Toque em "Sugerir mercado" e conte pra gente.
 
@@ -76,7 +77,7 @@ Dúvidas, sugestões ou quer anunciar? Escreva para oi.promocaonamao@gmail.com.
 ```
 <!-- fim da descrição -->
 
-**3743 caracteres** (de 4000).
+**3756 caracteres** (de 4000).
 
 Antes de publicar, confira com o dev:
 - "conferidos e atualizados pela nossa equipe a cada novo folheto" — hoje a coleta é manual pelo dev
