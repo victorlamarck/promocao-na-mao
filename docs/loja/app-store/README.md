@@ -129,7 +129,7 @@ O app reúne as ofertas dos encartes dos supermercados de Governador Valadares (
 - Lista de compras: toque em "Adicionar" numa oferta; a aba Lista mostra os itens separados por mercado e o botão Compartilhar gera um link.
 - Avisos (push): abra um mercado na aba Mercados e toque no sino.
 - Localização é opcional e só ordena os mercados por distância, calculada no aparelho.
-- Os anúncios são do comércio local (vendidos por nós) e do Google AdMob, sem rastreamento (o app não pede ATT).
+- Os anúncios são do comércio local (vendidos por nós) e do Google AdMob. O app pergunta se pode rastrear (ATT) só para os anúncios do Google ficarem personalizados; recusar não muda nada no app.
 ```
 
 ## Age Rating (questionário da Apple)

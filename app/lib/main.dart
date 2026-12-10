@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -50,14 +52,16 @@ Future<void> main() async {
   await lerVersao();
   procurarVersaoNova(); // sem await: a faixa "Tem versão nova" aparece na Início quando a loja responder
   Lista.minha.iniciar(); // sem await: o app abre enquanto a lista carrega
-  iniciarAdsense();
+  // aberto por link (/l/..., /oferta/...) ou no navegador: direto para a tela
+  final pular = kIsWeb || rotas.routeInformationProvider.value.uri.path != '/';
+  final boasVindas = novo && !pular;
+  final boasVindasFechadas = Completer<void>();
+  iniciarAdsense(depoisDe: boasVindas ? boasVindasFechadas.future : null);
   carregarVendidos(); // sem await: os anúncios vendidos chegam antes de a pessoa rolar até o 1º espaço
   // a contagem dos anúncios vai junto quando o app sai da frente (pode não voltar)
   _ciclo = AppLifecycleListener(onHide: contagem.enviar);
   iniciarAvisos(); // sem await: tocar numa notificação abre o mercado quando o app já está de pé
   _telasNoAnalytics();
-  // aberto por link (/l/..., /oferta/...) ou no navegador: direto para a tela
-  final pular = kIsWeb || rotas.routeInformationProvider.value.uri.path != '/';
   runApp(ListenableBuilder(
     listenable: Listenable.merge([corDoApp, temaDoApp]),
     builder: (_, _) => MaterialApp.router(
@@ -70,7 +74,8 @@ Future<void> main() async {
       builder: (_, filho) => Abertura(
         pular: pular,
         child: BoasVindas(
-          mostrar: novo && !pular,
+          mostrar: boasVindas,
+          aoFechar: () => boasVindasFechadas.isCompleted ? null : boasVindasFechadas.complete(),
           // faixa "DEV" no canto para não confundir com o app publicado
           child: ehProd ? filho! : Banner(message: 'DEV', location: BannerLocation.topEnd, child: filho!),
         ),
