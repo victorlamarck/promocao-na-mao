@@ -8,7 +8,7 @@ import '../../core/config.dart';
 bool get _ativo => adsenseCliente.isNotEmpty && adsenseSlot.isNotEmpty;
 
 /// Carrega o script do AdSense uma vez (só com ADSENSE_CLIENT e ADSENSE_SLOT definidos).
-void iniciarAdsense() {
+void iniciarAdsense({Future<void>? depoisDe}) {
   if (!_ativo) return;
   final s = web.document.createElement('script') as web.HTMLScriptElement
     ..async = true

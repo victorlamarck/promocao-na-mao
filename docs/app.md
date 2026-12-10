@@ -361,12 +361,18 @@ anúncios de verdade: testar sempre no flavor dev (anúncios de teste).
 
 iPhone (uma vez): no AdMob, **Apps → Adicionar app → iOS** (ainda não publicado; ligar à App Store depois),
 criar um bloco **Banner**, pôr `ADMOB_APP_ID_IOS` e `ADMOB_BLOCO_IOS` no `config/prod.json` e rodar o
-`cadastrar-secrets.ps1` (atualiza o `APP_CONFIG_PROD`). O `Info.plist` já tem o `SKAdNetworkItems` do Google.
+`cadastrar-secrets.ps1` (atualiza o `APP_CONFIG_PROD`). O `Info.plist` tem o `SKAdNetworkItems` do Google e dos
+compradores de outras redes que disputam o espaço pelo AdMob (lista em
+https://developers.google.com/admob/ios/3p-skadnetworks; atualizada em 10/12/2026, 50 itens).
 
 Anúncio nativo (uma vez, Android e iPhone): no AdMob, em cada app, **Blocos de anúncios → Adicionar → Nativo**
 (nome "Feed nativo"), pôr os IDs em `ADMOB_NATIVO` e `ADMOB_NATIVO_IOS` no `config/prod.json` e rodar o
 `cadastrar-secrets.ps1`. O modelo "small" do Google é desenhado pelo próprio plugin (sem código nativo).
-Sem a pergunta de rastreamento (ATT), o iPhone só mostra anúncio não personalizado.
+**Rastreamento no iPhone (ATT, desde a 0.13.2):** sem o "Permitir" da Apple o Google só mostra anúncio não
+personalizado, que paga bem menos. O app pergunta uma vez por aparelho (`app_tracking_transparency`; texto em
+`NSUserTrackingUsageDescription` no `Info.plist`), antes de iniciar o AdMob: na 1ª abertura, depois das boas-vindas;
+nas outras, 1,5 s depois de abrir (a Apple ignora o pedido com o app ainda abrindo). Os espaços só pedem anúncio
+depois da resposta. Isso exige "Tracking: Yes" no rótulo de privacidade ([privacidade](loja/app-store/privacidade.md)).
 
 ## Avisos de ofertas novas (push)
 

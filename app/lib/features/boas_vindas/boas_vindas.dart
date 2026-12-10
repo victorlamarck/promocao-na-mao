@@ -16,9 +16,12 @@ Future<bool> primeiraVez() async {
 /// Três telas explicando o app, por cima da Início, só na primeira abertura (a Abertura passa por cima delas).
 /// "Pular" em todas; as ofertas já carregam por baixo.
 class BoasVindas extends StatefulWidget {
-  const BoasVindas({super.key, required this.mostrar, required this.child});
+  const BoasVindas({super.key, required this.mostrar, required this.child, this.aoFechar});
   final bool mostrar;
   final Widget child;
+
+  /// Chamado quando a pessoa sai das boas-vindas (no iPhone, a vez da pergunta de rastreamento).
+  final VoidCallback? aoFechar;
 
   static const telas = [
     (
@@ -55,6 +58,7 @@ class _BoasVindasState extends State<BoasVindas> {
 
   Future<void> _fechar() async {
     setState(() => _visivel = false);
+    widget.aoFechar?.call();
     await (await SharedPreferences.getInstance()).setBool(_chave, true);
   }
 
