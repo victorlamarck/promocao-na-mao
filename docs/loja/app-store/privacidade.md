@@ -16,6 +16,7 @@ dizendo "sem rastreamento", a Apple recusa a versão (diretriz 5.1.2): o rótulo
 |---|---|---|---|
 | Contact Info → Email Address | App Functionality | **Yes** | No |
 | Contact Info → Phone Number | App Functionality | **Yes** | No |
+| Search History (a partir da 0.13.4) | Analytics, App Functionality | No | No |
 | User Content → Customer Support | App Functionality | No | No |
 | User Content → Other User Content | App Functionality | No | No |
 | Identifiers → Device ID | App Functionality, Analytics, Third-Party Advertising | No | **Yes** |
@@ -28,7 +29,8 @@ dizendo "sem rastreamento", a Apple recusa a versão (diretriz 5.1.2): o rótulo
 
 Não declarados, de propósito:
 - **Precise Location**: o GPS só ordena os mercados por distância no aparelho; não sai do celular.
-- **Search History**: o termo buscado vai ao banco, mas não é gravado.
+- **Search History** até a 0.13.3: o termo ia ao banco sem ser gravado. A 0.13.4 passa a contar os termos de forma
+  agregada (migration 35, sem quem buscou): declarar **antes** de mandar a 0.13.4 à revisão (linha na tabela acima).
 - Name, Financial, Health, Contacts, Browsing History, Purchases, Sensitive Info: não coletados.
 
 Mudar se: entrar login → quase tudo vira "Linked: Yes"; sair o ATT → os quatro "Tracking: Yes" voltam a "No".
