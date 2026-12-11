@@ -1,3 +1,9 @@
+v 0.13.4
+
+- A busca espera você terminar de digitar antes de procurar
+- Melhorias para entender o que mais procuram nos mercados
+_______________________________________________________________________________________________________________________
+
 v 0.13.3
 
 - Melhorias para entender o que mais ajuda você a economizar
