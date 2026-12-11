@@ -444,7 +444,7 @@ Notifications service (APNs)** → baixar o `.p8` (uma vez só) e anotar o **Key
 
   | Evento | Quando | Parâmetros |
   |---|---|---|
-  | `busca` | o termo ficou 2 s na tela (não conta cada letra) | `com_resultado` (sim/nao). **Sem o termo**: a ficha declara a busca como efêmera |
+  | `busca` | o termo ficou 2 s na tela (não conta cada letra) | `com_resultado` (sim/nao). **Sem o termo** no Analytics; o termo vai só para a contagem agregada do banco (`busca_registrar`, migration 35, sem quem buscou), e só sem filtro. A busca espera 2 s sem digitar (o "buscar" do teclado busca na hora) |
   | `item_adicionado` | oferta ou item anotado entrou na lista | `origem` (oferta/anotado), `mercado` (slug) |
   | `lista_compartilhada` | copiou o link ou abriu o WhatsApp | `como` (link/whatsapp), `permissao` |
   | `lista_comparada` | apareceu "Quanto a lista sai em cada mercado" | `mercados` |

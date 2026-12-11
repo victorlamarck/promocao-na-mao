@@ -13,7 +13,7 @@ Crashlytics, Analytics, push (20/10) e **AdMob (21/10)** já estão aqui; outro 
 | `AndroidManifest.xml` | `INTERNET` e `ACCESS_COARSE_LOCATION`. Sem `ACCESS_FINE_LOCATION`, `AD_ID`, câmera, contatos, arquivos. |
 | `app/lib/core/localizacao.dart` | `Geolocator.getCurrentPosition(accuracy: LocationAccuracy.low)`; depois **baixa** as lojas (`loja: rede_id, lat, lng`) e calcula a distância no aparelho. A posição não entra em nenhuma chamada ao servidor. |
 | `app/lib/features/lista/lista.dart` | Chamadas `lista_criar`, `lista_ler`, `lista_adicionar` (oferta ou **texto livre** até 120 caracteres), `lista_quantidade`, `lista_marcar`, `lista_nomear` (**nome do dono**, opcional, até 40), `lista_apagar`. O código de dono fica no aparelho (`shared_preferences`). |
-| Busca (`busca_page.dart`, `anuncios.dart`) | O termo digitado vai para `buscar_ofertas` / `anuncios_da_busca`. Não há tabela que guarde buscas nem cliques em anúncios (`supabase/migrations`). |
+| Busca (`busca_page.dart`, `anuncios.dart`) | O termo digitado vai para `buscar_ofertas` / `anuncios_da_busca`. Desde a 0.13.4 (migration 35), o termo que fica 2 s na tela também vai para `busca_registrar`: contagem por dia e termo (`busca_termo`), sem quem buscou e sem IP. |
 | Retenção (`supabase/migrations/20261021120000_seguranca.sql`) | Limpeza diária (pg_cron): listas vazias com mais de 1 dia e listas sem mudança há 6 meses. |
 | Backup (`.github/workflows/backup.yml`) | Backup diário das listas de produção como artifact do GitHub Actions, **guardado 30 dias**. |
 | Política (`site/src/pages/privacidade.astro`) | Lista, nome opcional, localização só no aparelho, busca não ligada à pessoa, Supabase em São Paulo, apagar lista, 6 meses, e-mail. |
@@ -70,18 +70,20 @@ Pode ser apelido; mas o mais comum é a pessoa pôr o nome dela, então é nome.
 | Obrigatório ou opcional | **Opcional** |
 | Finalidades | **Funcionalidade do app** |
 
-### 4. Atividade no app → Histórico de pesquisa no app — **declarar como efêmero** [confirmar]
+### 4. Atividade no app → Histórico de pesquisa no app — **coletado, não efêmero** (muda na 0.13.4)
 
-O que é: o termo digitado na busca, enviado ao Supabase para achar as ofertas. Não é guardado em
-tabela nenhuma nem ligado à lista ou à pessoa.
+O que é: o termo digitado na busca, enviado ao Supabase para achar as ofertas. Até a 0.13.3 não era guardado
+(declarado como efêmero). **A partir da 0.13.4** (migration 35) o termo que fica 2 s na tela entra numa contagem
+agregada (`busca_termo`: dia, termo, quantas pessoas, quantas sem resultado), sem quem buscou e sem IP, apagada em
+400 dias. Guardado = deixa de ser efêmero. **Mudar no Play Console antes de mandar a 0.13.4.**
 
 | Pergunta | Resposta |
 |---|---|
 | Coletado | Sim (sai do aparelho) |
 | Compartilhado | Não |
-| Efêmero | **Sim** — usado só para responder a busca |
+| Efêmero | **Não** (a partir da 0.13.4; antes, Sim) |
 | Obrigatório ou opcional | Opcional |
-| Finalidades | Funcionalidade do app |
+| Finalidades | Funcionalidade do app, **Análise** |
 
 Por que declarar mesmo assim: o Play considera "coletado" tudo que sai do aparelho, e a regra do efêmero
 existe justamente para isso. Declarar é o lado seguro. **[confirmar]** se os logs do Supabase (API/Postgres)
@@ -137,7 +139,7 @@ Como ficou cadastrado no Console em 21/10/2026 (8 tipos; "Outros dados de desemp
 | Informações e desempenho → Registros de falhas (Crashlytics) | Sim | Não | Não | Obrigatória | Análise | — |
 | Informações e desempenho → Diagnóstico (Crashlytics, AdMob) | Sim | **Sim** | Não | Obrigatória | Análise, Fraudes | Análise, Fraudes |
 | Atividade em apps → Interações no app (Analytics, AdMob) | Sim | **Sim** | Não | Obrigatória | Análise, Publicidade, Fraudes | Publicidade, Análise, Fraudes |
-| Atividade em apps → Histórico de pesquisa no app | Sim | Não | **Sim** | Opcional | Funcionalidade | — |
+| Atividade em apps → Histórico de pesquisa no app | Sim | Não | **Sim** (até a 0.13.3; **Não** a partir da 0.13.4) | Opcional | Funcionalidade (+ **Análise** na 0.13.4) | — |
 | Atividade em apps → Outro conteúdo gerado pelo usuário (lista) | Sim | Não | Não | Opcional | Funcionalidade | — |
 | Identificadores do dispositivo e outros IDs (Firebase, push, ID de publicidade) | Sim | **Sim** | Não | Obrigatória | Funcionalidade, Análise, Publicidade, Fraudes | Publicidade, Análise, Fraudes |
 

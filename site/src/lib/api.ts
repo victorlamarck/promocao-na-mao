@@ -32,6 +32,10 @@ export async function buscar(termo: string, { rede, menorPreco, de, quantos }: {
   return { ofertas: await resposta<import('./formato').Oferta[]>(r), total };
 }
 
+/** Conta o termo nos mais buscados (busca_registrar, migration 35): agregado, sem quem buscou. Falha em silêncio. */
+export const registrarBusca = (termo: string, comResultado: boolean) =>
+  rpc('busca_registrar', { termo, com_resultado: comResultado }).catch(() => undefined);
+
 /** Lê uma view/tabela inteira, de 1.000 em 1.000 (limite do PostgREST). `consulta` = "select=...&order=...". */
 export async function lerTudo<T>(tabela: string, consulta: string): Promise<T[]> {
   const todas: T[] = [];
