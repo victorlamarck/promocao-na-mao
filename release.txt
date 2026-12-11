@@ -1,2 +1,2 @@
-- Melhorias para entender o que mais ajuda você a economizar
-- Atualização interna para o app ficar mais estável
+- A busca espera você terminar de digitar antes de procurar
+- Melhorias para entender o que mais procuram nos mercados
