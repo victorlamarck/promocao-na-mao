@@ -123,7 +123,7 @@ lib/
     busca/                   buscar_ofertas, Filtros (vários mercados, esconder atacado), ordem (menor preço, R$/kg)
     mercado/                 Mercados (distância) e Mercado (categorias, anúncio a cada 8)
     oferta/                  detalhe + "Adicionar à lista" fixo
-    lista/                   Lista (estado + tempo real), Minha lista, compartilhar, lista recebida
+    lista/                   Lista (estado + tempo real), Minha lista, anotar item, compartilhar, lista recebida
     anuncios/                10/90 (Rodizio), vendidos (Supabase) / AdMob nativo / "Anuncie aqui", contagem
 ```
 
@@ -145,7 +145,7 @@ vai como `extra` e aparece na hora; lojas, banner e comparação chegam em paral
 - Sem login: a lista nasce no primeiro "Adicionar"; o código de dono fica no aparelho
   (`shared_preferences`). Backend: `docs/banco.md` do repositório privado `promocao-na-mao-dados`.
 - "Adicionar" põe o item no grupo do **mercado da oferta** (sem comparar mercados no MVP);
-  "Anotar item" cria item sem mercado.
+  "Anotar item" (na Início e na Minha lista) cria item sem mercado.
 - Compartilhar: "Só ver" ou "Ver e marcar o que já pegou"; copiar link ou WhatsApp. Quem recebe
   marca o que pegou e quem mandou vê na hora (Supabase Realtime, canal privado `lista-<id>`: só ouvir; migration 34 do privado).
 - "Esvaziar lista" (embaixo dos itens, com confirmação): `lista_esvaziar` (migration 18) tira todos os itens de uma vez;
