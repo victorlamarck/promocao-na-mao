@@ -7,7 +7,10 @@ export const espacosPorVendido = 10;
 /** Onde o contador está: `n` = espaços que já apareceram nesta visita, `v` = qual vendido é o próximo. */
 export interface Rodizio { n: number; v: number }
 
-export const rodizioNovo = (sorteio = Math.random()): Rodizio => ({ n: Math.floor(sorteio * espacosPorVendido), v: 0 });
+/** O começo é sorteado nos dois: em que espaço cai o 1º vendido (`n`) e qual anunciante vem primeiro (`v`). Sem o
+ * sorteio do `v`, quem abre o site poucas vezes via sempre o 1º da lista e os outros quase nunca apareciam. */
+export const rodizioNovo = (sorteio = Math.random(), sorteioVendido = Math.random()): Rodizio =>
+  ({ n: Math.floor(sorteio * espacosPorVendido), v: Math.floor(sorteioVendido * 1000) });
 
 /** O espaço que acabou de aparecer: um dos `vendidos` (revezando) ou null (vez do Google). Anda o contador. */
 export function decidir<A>(r: Rodizio, vendidos: A[]): A | null {
