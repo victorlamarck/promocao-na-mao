@@ -52,11 +52,14 @@ List<Object> intercalar(List<Oferta> ofertas) {
 
 /// O 10/90: um contador para o app todo, de todas as telas. Cada espaço que aparece conta 1; a cada
 /// [espacosPorVendido], um é anúncio vendido (revezando os anunciantes). O começo é sorteado ao abrir o app, para
-/// nem todo mundo ver o vendido logo no 1º espaço.
+/// nem todo mundo ver o vendido logo no 1º espaço, e o 1º anunciante também: sem isso, quem abre o app poucas vezes
+/// via sempre o 1º da lista.
 class Rodizio {
-  Rodizio([int? inicio]) : _n = inicio ?? Random().nextInt(espacosPorVendido);
+  Rodizio([int? inicio, int? primeiroVendido])
+      : _n = inicio ?? Random().nextInt(espacosPorVendido),
+        _vendido = primeiroVendido ?? Random().nextInt(1000);
   int _n;
-  var _vendido = 0;
+  int _vendido;
 
   /// O espaço que acabou de aparecer: um anúncio vendido do [formato] ou null (vez do Google). Na vez do vendido sem
   /// nenhum do formato no ar, o espaço vai para o Google.

@@ -118,7 +118,7 @@ void main() {
 
   test('10/90: exatamente 1 a cada 10 espaços é vendido, revezando, só do formato', () {
     final vendidos = [anuncio(1), anuncio(2), Anuncio.fromJson({'id': 3, 'formato': 'banner', 'titulo': 'B'})];
-    final r = Rodizio(0);
+    final r = Rodizio(0, 0);
     final feed = [for (var i = 0; i < 30; i++) r.decidir('feed', vendidos)?.id];
     expect(feed.where((id) => id != null), [1, 2, 1]); // espaços 1, 11 e 21: revezando os dois do feed
     expect(feed[0], 1);
@@ -126,6 +126,9 @@ void main() {
     // começo sorteado no meio: o vendido cai no 4º espaço (o contador anda de 7 para 10)
     final r2 = Rodizio(7);
     expect([for (var i = 0; i < 4; i++) r2.decidir('banner', vendidos)?.id], [null, null, null, 3]);
+    // o 1º anunciante também é sorteado: começando no 2º, o revezamento é 2, 1
+    final r3 = Rodizio(0, 1);
+    expect([for (var i = 0; i < 11; i++) r3.decidir('feed', vendidos)?.id].whereType<int>(), [2, 1]);
     // vez do vendido sem nenhum do formato: vai para o Google
     expect(Rodizio(0).decidir('banner', [anuncio(1)]), isNull);
     expect(Rodizio(0).decidir('feed', []), isNull);
