@@ -14,8 +14,14 @@ export async function getStaticPaths() {
 }
 
 const { rede } = Astro.props;
-const { ofertas, anuncios } = await dados();
+const { ofertas, anuncios, lojas } = await dados();
 const daRede = ofertas.filter((o) => o.rede_id === rede.id);
+// Texto próprio da página (o AdSense recusa página só de lista): resumo do encarte feito a partir dos dados.
+const nomesLojas = [...new Set(lojas.filter((l) => l.rede_id === rede.id && l.nome).map((l) => l.nome!))];
+const porCategoria = [...Map.groupBy(daRede.filter((o) => o.categoria), (o) => o.categoria!)]
+  .map(([c, l]) => [c, l.length] as const).sort((a, b) => b[1] - a[1]).slice(0, 4);
+const comAntes = daRede.filter((o) => o.preco_de != null).length;
+const comClube = daRede.filter((o) => o.preco_clube != null).length;
 const secoes = [...Map.groupBy(daRede, (o) => o.secao ?? 'Outras ofertas')];
 const m = mercado(rede.slug);
 const visiveis = 8; // por seção; o resto abre em "Ver todas" (continua no HTML, para o Google)
@@ -56,6 +62,27 @@ const visiveis = 8; // por seção; o resto abre em "Ver todas" (continua no HTM
       )}
     </section>
   ))}
+  <section class="secao texto sobre-mercado">
+    <h2>Sobre as ofertas do {rede.nome}</h2>
+    <p>
+      Estão aqui as {rede.ofertas} ofertas do {rede.nome} em Governador Valadares que estão valendo (as últimas vencem em {diaMes(rede.ate)}),
+      organizadas pelas seções do próprio encarte{secoes.length > 1 && <> ({secoes.length} seções)</>}.
+      {porCategoria.length > 0 && <> As categorias com mais ofertas são {new Intl.ListFormat('pt-BR').format(porCategoria.map(([c, n]) => `${c.toLowerCase()} (${n})`))}.</>}
+      {comAntes > 0 && <> Em {comAntes} delas o mercado informa o preço "Antes", para você ver o tamanho do desconto.</>}
+    </p>
+    {m.clube && comClube > 0 && (
+      <p>
+        {comClube} ofertas têm preço de clube: o valor menor vale para quem tem o cadastro no {m.clube}. Mostramos os dois preços, com e sem o cadastro.
+      </p>
+    )}
+    {nomesLojas.length > 0 && (
+      <p>Lojas do {rede.nome} em Governador Valadares: {new Intl.ListFormat('pt-BR').format(nomesLojas)}. Quando uma oferta vale só em uma loja, isso aparece nela.</p>
+    )}
+    <p class="suave">
+      Os preços são copiados do encarte publicado pelo {rede.nome} e conferidos todo dia de manhã; o texto original do
+      encarte aparece em cada oferta. <a href="/sobre/">Como funciona o Promoção na Mão</a>.
+    </p>
+  </section>
   <Anuncio formato="banner" vendidos={anuncios} />
 </Base>
 

@@ -1,0 +1,34 @@
+---
+// Como falar com o Promoção na Mão (o AdSense e as lojas de apps pedem um contato visível no site).
+import Base from '../layouts/Base.astro';
+import { contatoAnuncie } from '../lib/config';
+
+const email = 'oi.promocaonamao@gmail.com';
+const assunto = (s: string) => `mailto:${email}?subject=${encodeURIComponent(s)}`;
+---
+<Base titulo="Contato" descricao="Fale com o Promoção na Mão: preço errado, mercado que falta, sugestões e anúncios.">
+  <article class="texto">
+    <h1>Fale com a gente</h1>
+    <p>
+      O Promoção na Mão é feito em Governador Valadares (MG) pela VL Desenvolvimento e Tecnologia LTDA
+      (CNPJ 44.884.573/0001-09). O jeito mais rápido de falar com a gente é o e-mail.
+    </p>
+
+    <h2>E-mail</h2>
+    <p><a href={`mailto:${email}`}><strong>{email}</strong></a></p>
+
+    <h2>Assuntos mais comuns</h2>
+    <ul>
+      <li><a href={assunto('Preço errado no Promoção na Mão')}>Achei um preço errado</a>: mande o link da oferta.
+        Conferimos com o encarte do mercado e corrigimos se a transcrição estiver errada.</li>
+      <li><a href={assunto('Sugestão de mercado')}>Sugerir um mercado</a> de Governador Valadares que ainda não
+        está aqui.</li>
+      <li><a href={contatoAnuncie || assunto('Quero anunciar no Promoção na Mão')}>Anunciar</a>: o seu comércio ou
+        serviço no site e no app (supermercados não anunciam).</li>
+      <li><a href="/apagar-dados/">Apagar os seus dados</a> e as listas de compras.</li>
+      <li>Dúvidas sobre privacidade: veja a <a href="/privacidade/">política de privacidade</a>.</li>
+    </ul>
+
+    <p class="suave">Quer saber como as ofertas são coletadas? Veja <a href="/sobre/">Sobre o Promoção na Mão</a>.</p>
+  </article>
+</Base>
