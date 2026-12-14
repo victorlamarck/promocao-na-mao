@@ -90,12 +90,12 @@ Navegação: **4 abas** — Início, Buscar, Mercados, Lista.
 
 Regras decididas pelo dev em 07/12/2026 (detalhes de negócio no repositório privado).
 
-**Supermercado nunca é patrocinado**: o app compara os preços deles. Não há patrocinado na busca nem mercado em
+**Supermercado nunca é patrocinado**: o app compara os preços deles. Na busca há os mesmos espaços de anúncio da Início, mas nenhum resultado patrocinado nem mercado em
 destaque; qualquer outro comércio pode anunciar.
 
 | Espaço | Onde | Formato no banco |
 |---|---|---|
-| No meio das ofertas | Início e página do mercado, depois de cada 8 ofertas, na largura toda (entre as linhas de cards). No site: na grade da Início, ocupando a linha | `feed` |
+| No meio das ofertas | Início, página do mercado e resultado da busca (desde 14/12/2026), depois de cada 8 ofertas, na largura toda (entre as linhas de cards). No site: na grade da Início e da busca, ocupando a linha | `feed` |
 | Banner | Página da oferta, abaixo do detalhe. No site: faixa no fim da Início e da página do mercado | `banner` |
 
 **10/90.** Um contador para o app todo (todas as telas): cada espaço que aparece conta 1, e a cada 10 um é anúncio
