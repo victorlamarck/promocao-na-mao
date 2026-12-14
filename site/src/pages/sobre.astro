@@ -1,0 +1,76 @@
+---
+// Quem faz o Promoção na Mão, de onde vêm os preços e como ler as ofertas. Conteúdo próprio do site (o AdSense
+// recusou o site em 02/11/2026 por "telas sem conteúdo do editor"): mudou o processo? Mude aqui.
+import Base from '../layouts/Base.astro';
+import { dados } from '../lib/dados';
+import { atualizadoEm } from '../lib/formato';
+
+const { redes, ofertas } = await dados();
+const email = 'oi.promocaonamao@gmail.com';
+const atualizado = redes.map((r) => r.atualizado_em).sort().at(-1);
+---
+<Base titulo="Sobre o Promoção na Mão" descricao="Quem faz o Promoção na Mão, de onde vêm os preços dos supermercados de Governador Valadares e como ler cada oferta.">
+  <article class="texto">
+    <h1>Sobre o Promoção na Mão</h1>
+
+    <p>
+      O Promoção na Mão junta num lugar só as ofertas dos supermercados de <strong>Governador Valadares (MG)</strong>.
+      A ideia nasceu de um problema simples: para saber onde o arroz, o café ou a carne estão mais baratos na semana,
+      era preciso abrir o encarte de cada mercado, um por um, e fazer a conta de cabeça. Aqui você busca o produto
+      uma vez e vê o preço em todos os mercados, monta a lista de compras e manda para quem vai ao mercado.
+    </p>
+    <p>
+      Hoje estão no site {redes.length} redes ({new Intl.ListFormat('pt-BR').format(redes.map((r) => r.nome))}), com {ofertas.length.toLocaleString('pt-BR')} ofertas
+      valendo{atualizado && <> ({atualizadoEm(atualizado).replace('Ofertas atualizadas', 'atualizadas')})</>}. O site e o app são
+      gratuitos e não pedem cadastro.
+    </p>
+
+    <h2>De onde vêm os preços</h2>
+    <p>
+      Todo dia de manhã lemos os encartes e as páginas de ofertas que os próprios supermercados publicam (folhetos em
+      PDF, sites e aplicativos das redes). Cada oferta é transcrita com o nome do produto, a marca, o tamanho, o preço,
+      a validade e as condições, e passa por uma conferência antes de ir ao ar. Quando o encarte deixa uma dúvida
+      (um preço ilegível, uma condição confusa), a oferta é conferida à mão.
+    </p>
+    <p>
+      O encarte é a fonte da verdade: não corrigimos nem "arredondamos" o que o mercado publicou. Por isso cada página
+      de oferta mostra também <strong>o texto como está no encarte</strong>, para você conferir. As ofertas vencidas
+      saem do site sozinhas no dia seguinte ao fim da validade.
+    </p>
+
+    <h2>Como ler uma oferta</h2>
+    <ul>
+      <li><strong>Validade:</strong> cada oferta mostra até quando vale. "Vence hoje" e "Vence amanhã" avisam as que
+        estão acabando. Algumas valem só em uma loja da rede, e isso aparece na oferta.</li>
+      <li><strong>Preço "Antes":</strong> é o preço "de" que o próprio mercado informa no encarte.</li>
+      <li><strong>Preço de clube:</strong> algumas redes têm um preço menor para quem tem o cadastro no programa
+        de vantagens delas. Nesses casos mostramos os dois preços, com e sem o cadastro.</li>
+      <li><strong>Preço do quilo ou do litro:</strong> calculado por nós a partir do tamanho da embalagem, para comparar
+        embalagens e marcas diferentes. É a melhor forma de saber se o pacote grande compensa.</li>
+      <li><strong>Preço de atacado:</strong> no atacarejo, o preço cai a partir de certa quantidade; a oferta mostra as
+        faixas.</li>
+    </ul>
+
+    <h2>Independência</h2>
+    <p>
+      O Promoção na Mão não é ligado a nenhum supermercado, e <strong>supermercado não paga para aparecer</strong>: a
+      ordem das ofertas e dos mercados não é vendida. O site se mantém com anúncios de outros tipos de comércio e
+      serviço, sempre marcados como "Anúncio" ou "Patrocinado" e separados das ofertas.
+    </p>
+
+    <h2>O app</h2>
+    <p>
+      No app para Android e iPhone, além das ofertas, você recebe um aviso quando o produto que você quer entra em
+      oferta, vê o gráfico de como o preço variou nos últimos dias e usa a lista de compras sem internet.
+      <a href="/baixar/">Baixe o app</a>.
+    </p>
+
+    <h2>Quem faz</h2>
+    <p>
+      O Promoção na Mão é feito em Governador Valadares pela <strong>VL Desenvolvimento e Tecnologia LTDA</strong>
+      (CNPJ 44.884.573/0001-09). Achou um preço errado, sentiu falta de um mercado ou quer anunciar?
+      Fale com a gente pela página de <a href="/contato/">contato</a> ou pelo e-mail
+      <a href={`mailto:${email}`}>{email}</a>.
+    </p>
+  </article>
+</Base>
