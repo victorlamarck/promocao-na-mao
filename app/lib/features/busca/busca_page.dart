@@ -7,6 +7,8 @@ import '../../core/analytics.dart';
 import '../../core/modelos.dart';
 import '../../core/paginador.dart';
 import '../../core/widgets.dart';
+import '../anuncios/anuncios.dart';
+import '../anuncios/espaco_anuncio.dart';
 
 final _db = Supabase.instance.client;
 
@@ -43,8 +45,8 @@ class _Consulta {
       geracao: geracao + 1);
 }
 
-/// Tela 2 do protótipo: busca por texto (buscar_ofertas), filtros (mercados, sem atacado). Sem patrocinado:
-/// supermercado não anuncia (docs/design.md, "Anúncios").
+/// Tela 2 do protótipo: busca por texto (buscar_ofertas), filtros (mercados, sem atacado). Espaço de anúncio a cada 8
+/// resultados, como na Início; nenhum resultado é patrocinado: supermercado não anuncia (docs/design.md, "Anúncios").
 /// A página guarda só a barra, o filtro por categoria e a [_Consulta]; os resultados paginam sozinhos.
 class BuscaPage extends StatefulWidget {
   const BuscaPage({super.key, this.termoInicial = ''});
@@ -148,6 +150,9 @@ class _ResultadosState extends State<_Resultados> {
   int? _total;
   List<Rede> _redes = [];
 
+  /// Busca nova = espaços novos: cada um decide de novo o que mostra (10/90).
+  var _espacos = EspacosDaTela('feed', 'busca');
+
   late final _resultados = Paginador<Oferta>((de, ate) async {
     final k = widget.consulta;
     // Sem texto (só categoria): as ofertas de hoje na ordem da Início (oferta_inicio); com texto, a busca.
@@ -175,6 +180,7 @@ class _ResultadosState extends State<_Resultados> {
     _db.from('rede_com_ofertas').select().order('nome', ascending: true).then(
         (r) => mounted ? setState(() => _redes = r.map(Rede.fromJson).toList()) : null, onError: (_) {});
     _buscar();
+    carregarVendidos();
   }
 
   @override
@@ -199,6 +205,7 @@ class _ResultadosState extends State<_Resultados> {
 
   void _buscar() {
     _resultados.reiniciar();
+    _espacos = EspacosDaTela('feed', 'busca');
     _total = null;
     _resultados.proxima(_atualizar);
     final k = widget.consulta;
@@ -274,6 +281,7 @@ class _ResultadosState extends State<_Resultados> {
   Widget build(BuildContext context) {
     final k = widget.consulta;
     final baratas = maisBaratas(_resultados.itens); // entre as já carregadas
+    final linhas = emPares(intercalar(_resultados.itens));
     return CustomScrollView(slivers: [
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
@@ -303,13 +311,14 @@ class _ResultadosState extends State<_Resultados> {
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         sliver: SliverList.builder(
-          itemCount: (_resultados.itens.length + 1) ~/ 2,
+          itemCount: linhas.length,
           itemBuilder: (_, i) => Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: ParDeCards([
-              for (final o in _resultados.itens.skip(i * 2).take(2))
-                CardOferta(o, maisBarato: baratas.contains(o.id)),
-            ]),
+            child: switch (linhas[i]) {
+              List<Oferta> par => ParDeCards([for (final o in par) CardOferta(o, maisBarato: baratas.contains(o.id))]),
+              EspacoAnuncio e => _espacos.espacoNumero(e.numero),
+              _ => const SizedBox.shrink(),
+            },
           ),
         ),
       ),

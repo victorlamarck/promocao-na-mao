@@ -51,22 +51,32 @@ function contarAoVer(el: HTMLElement, id: number) {
   obs.observe(el);
 }
 
-export function iniciarAnuncios() {
+let ouvindo = false;
+
+/** Um espaço que apareceu: decide o que mostra (anda o contador da sessão) e passa a contar vistos e cliques. */
+export function ativarEspaco(espaco: HTMLElement) {
+  if (espaco.dataset.ativo) return;
+  espaco.dataset.ativo = '1';
   const rodizio = lerRodizio();
-  for (const espaco of document.querySelectorAll<HTMLElement>('.espaco-anuncio')) {
-    const vendidos = [...(espaco.querySelector('template')?.content.children ?? [])] as HTMLElement[];
-    const escolhido = decidir(rodizio, vendidos);
-    if (escolhido) espaco.replaceChildren(escolhido.cloneNode(true));
-  }
+  const vendidos = [...(espaco.querySelector('template')?.content.children ?? [])] as HTMLElement[];
+  const escolhido = decidir(rodizio, vendidos);
+  if (escolhido) espaco.replaceChildren(escolhido.cloneNode(true));
   gravarRodizio(rodizio);
 
-  for (const v of document.querySelectorAll<HTMLElement>('.espaco-anuncio .vendido')) {
+  const v = espaco.querySelector<HTMLElement>('.vendido');
+  if (v) {
     const id = Number(v.dataset.id);
     contarAoVer(v, id);
     v.querySelector('a')?.addEventListener('click', () => { contagem.clique(id); agendar(); });
   }
-  for (const a of document.querySelectorAll<HTMLElement>('.espaco-anuncio [data-anuncie]')) {
-    a.addEventListener('click', () => { contagem.clique(null); agendar(); });
+  espaco.querySelector('[data-anuncie]')?.addEventListener('click', () => { contagem.clique(null); agendar(); });
+  if (!ouvindo) {
+    ouvindo = true;
+    addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') enviar(true); });
   }
-  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') enviar(true); });
+}
+
+/** Os espaços que vieram no HTML da página. Os da busca (montados no navegador) usam o ativarEspaco. */
+export function iniciarAnuncios() {
+  for (const espaco of document.querySelectorAll<HTMLElement>('.espaco-anuncio')) ativarEspaco(espaco);
 }

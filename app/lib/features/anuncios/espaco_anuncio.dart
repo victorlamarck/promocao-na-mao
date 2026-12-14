@@ -36,7 +36,7 @@ class EspacosDaTela {
   /// Formato do banco: feed (no meio das ofertas) ou banner (página da oferta).
   final String formato;
 
-  /// Onde está, para o Analytics: inicio, mercado ou oferta.
+  /// Onde está, para o Analytics: inicio, mercado, busca ou oferta.
   final String espaco;
 
   final _decididos = <int, Anuncio?>{};

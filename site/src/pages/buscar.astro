@@ -1,13 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import Busca from '../components/Busca.tsx';
+import Anuncio from '../components/Anuncio.astro';
 import { dados } from '../lib/dados';
 
-const { redes } = await dados();
+const { redes, anuncios } = await dados();
 ---
 <Base titulo="Buscar ofertas" comLista indexar={false}>
   <!-- client:only: o termo vem do endereço, que só existe no navegador -->
   <Busca client:only="preact" redes={redes.map((r) => ({ slug: r.slug, nome: r.nome }))} />
+  <!-- molde do espaço de anúncio: a busca põe uma cópia a cada 8 resultados (components/Busca.tsx) -->
+  <template id="molde-anuncio"><Anuncio formato="feed" vendidos={anuncios} /></template>
   <script>
     // Mantém o termo na caixa de busca do topo.
     const q = new URLSearchParams(location.search).get('q');
