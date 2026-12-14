@@ -16,6 +16,9 @@ test('10/90: exatamente 1 a cada 10 espaços é vendido, revezando', () => {
   assert.equal(decidir(r3, []), null);
   assert.equal(r3.n, 1);
   assert.ok(rodizioNovo(0.99).n === 9 && rodizioNovo(0).n === 0);
+  // o 1º anunciante também é sorteado: com dois no ar, metade das visitas começa por cada um
+  assert.equal(decidir({ ...rodizioNovo(0, 0), n: 0 }, ['a', 'b']), 'a');
+  assert.equal(decidir({ ...rodizioNovo(0, 0.001), n: 0 }, ['a', 'b']), 'b');
 });
 
 test('ação do anúncio: botão e links aceitos', () => {
