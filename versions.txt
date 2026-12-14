@@ -1,3 +1,9 @@
+v 0.14.0
+
+- Anote itens à mão direto na tela da sua lista
+- Ajustes nos anúncios do comércio local
+_______________________________________________________________________________________________________________________
+
 v 0.13.4
 
 - A busca espera você terminar de digitar antes de procurar

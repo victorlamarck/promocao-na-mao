@@ -8,10 +8,11 @@ import '../../core/avaliacao.dart';
 import '../../core/config.dart';
 import '../../core/tema.dart';
 import '../../core/widgets.dart';
+import 'anotar.dart';
 import 'grupos.dart';
 import 'lista.dart';
 
-/// Tela 6 do protótipo: a lista deste aparelho, por mercado. Nunca tem anúncio.
+/// Tela 6 do protótipo: a lista deste aparelho, por mercado; dá para anotar item à mão, como na Início. Nunca tem anúncio.
 class ListaPage extends StatefulWidget {
   const ListaPage({super.key, this.abrirCompartilhar = false});
   final bool abrirCompartilhar;
@@ -81,6 +82,10 @@ class _ListaPageState extends State<ListaPage> {
                       Text('Sua lista tá vazia.', style: fredoka(22)),
                       const Text('Bora dar uma olhada nas ofertas de hoje?', textAlign: TextAlign.center),
                       FilledButton(onPressed: () => context.go('/'), child: const Text('Ver ofertas de hoje')),
+                      OutlinedButton.icon(
+                          onPressed: () => anotarNaLista(context, verLista: false),
+                          icon: const Icon(Icons.edit_note),
+                          label: const Text('Anotar um item')),
                     ]),
                   )
                 else ...[
@@ -96,6 +101,10 @@ class _ListaPageState extends State<ListaPage> {
                   AvisoListaSalva(l),
                   ComparacaoDaLista(l),
                   GruposDaLista(l),
+                  TextButton.icon(
+                      onPressed: () => anotarNaLista(context, verLista: false),
+                      icon: const Icon(Icons.edit_note),
+                      label: const Text('Anotar um item')),
                   TextButton.icon(
                       onPressed: () => context.go('/'), icon: const Icon(Icons.add), label: const Text('Adicionar mais ofertas')),
                   TextButton.icon(

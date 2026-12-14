@@ -1,2 +1,2 @@
-- A busca espera você terminar de digitar antes de procurar
-- Melhorias para entender o que mais procuram nos mercados
+- Anote itens à mão direto na tela da sua lista
+- Ajustes nos anúncios do comércio local

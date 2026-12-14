@@ -24,7 +24,7 @@ mercado, que marca o que já pegou — e quem mandou vê na hora.
 | 3 | Mercados | `Mercados.dc.html` | "Do mais perto ao mais longe de você": distância, "encarte até 03/11", selo do clube ("Preço especial com bigmais+"); **Sugerir mercado** |
 | 4 | Mercado | `Mercado.dc.html` | folheto e validade, **categorias** (Tudo, Açougue, Bebidas, Mercearia, Frios e laticínios, Limpeza), explicação do selo de clube, grade com Adicionar/quantidade, banner |
 | 5 | Oferta | `Oferta.dc.html` | recorte do encarte, preço e preço de clube, **Onde comprar** (o mesmo produto nos outros mercados, "Menor preço", "Esta oferta"), "Ver o encarte completo", banner, barra fixa **Adicionar à lista** / quantidade |
-| 6 | Minha lista | `Lista.dc.html` | "N itens em N mercados"; **grupos por mercado** (validade das ofertas, "1/3" pegos) + "Sem mercado definido" (anotados à mão); marcar pego, quantidade; **Compartilhar** |
+| 6 | Minha lista | `Lista.dc.html` | "N itens em N mercados"; **grupos por mercado** (validade das ofertas, "1/3" pegos) + "Sem mercado definido" (anotados à mão); marcar pego, quantidade; **Anotar um item** (o mesmo da Início, também com a lista vazia); **Compartilhar** |
 | 7 | Lista recebida | `ListaCompartilhada.dc.html` | "Lista da Ana · atualizada há 5 min"; "Marque o que já pegou. A Ana vê na hora."; progresso; grupos por mercado com "ver no mapa"; **Avisar a Ana que terminei** |
 | 8 | Formatos de anúncio | `Anuncios.dc.html` | os 4 formatos e as regras (abaixo) |
 | Web 1 | Site · Início | `Web-Inicio.dc.html` | uma página: busca no topo, mercados, grade de ofertas com Adicionar/contador e a **lista fixa ao lado** (embaixo no celular); compartilhar com link único; faixa de anúncio. Feito em [site.md](site.md), sem a comparação ("a partir de", "trocar") nem "Entrar com Google" |
@@ -90,12 +90,12 @@ Navegação: **4 abas** — Início, Buscar, Mercados, Lista.
 
 Regras decididas pelo dev em 07/12/2026 (detalhes de negócio no repositório privado).
 
-**Supermercado nunca é patrocinado**: o app compara os preços deles. Não há patrocinado na busca nem mercado em
+**Supermercado nunca é patrocinado**: o app compara os preços deles. Na busca há os mesmos espaços de anúncio da Início, mas nenhum resultado patrocinado nem mercado em
 destaque; qualquer outro comércio pode anunciar.
 
 | Espaço | Onde | Formato no banco |
 |---|---|---|
-| No meio das ofertas | Início e página do mercado, depois de cada 8 ofertas, na largura toda (entre as linhas de cards). No site: na grade da Início, ocupando a linha | `feed` |
+| No meio das ofertas | Início, página do mercado e resultado da busca (desde 14/12/2026), depois de cada 8 ofertas, na largura toda (entre as linhas de cards). No site: na grade da Início e da busca, ocupando a linha | `feed` |
 | Banner | Página da oferta, abaixo do detalhe. No site: faixa no fim da Início e da página do mercado | `banner` |
 
 **10/90.** Um contador para o app todo (todas as telas): cada espaço que aparece conta 1, e a cada 10 um é anúncio

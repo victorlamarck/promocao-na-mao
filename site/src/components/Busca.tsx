@@ -1,12 +1,27 @@
 // Resultado da busca (/buscar?q=...): roda no navegador, porque o termo é livre.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { buscar, registrarBusca } from '../lib/api';
-import type { Oferta } from '../lib/formato';
+import { ativarEspaco } from '../lib/anuncios-navegador';
+import { intercalar, type Oferta } from '../lib/formato';
 import CardOferta from './CardOferta';
 
 interface Rede { slug: string; nome: string }
 const POR_PAGINA = 30;
 let registrada = false; // o termo conta uma vez por página aberta (o banco ainda junta por aparelho e dia)
+
+/** Espaço de anúncio no meio dos resultados (a cada 8, como na Início): uma cópia do molde que o buscar.astro gera no
+ *  build, com os anúncios vendidos; o que mostra é decidido quando ele aparece (10/90). */
+function EspacoAnuncio() {
+  const caixa = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const molde = document.getElementById('molde-anuncio') as HTMLTemplateElement | null;
+    const espaco = molde?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+    if (!espaco || !caixa.current) return;
+    caixa.current.replaceChildren(espaco);
+    ativarEspaco(espaco);
+  }, []);
+  return <div ref={caixa} style={{ gridColumn: '1 / -1' }} />;
+}
 
 export default function Busca({ redes }: { redes: Rede[] }) {
   const termo = new URLSearchParams(location.search).get('q')?.trim() ?? '';
@@ -68,7 +83,9 @@ export default function Busca({ redes }: { redes: Rede[] }) {
       {total === 0 && !erro && <p class="tracejado">Nada nos encartes de hoje com “{termo}”. Tente outra palavra, como a marca ou só o produto.</p>}
 
       <div class="grade-ofertas">
-        {ofertas.map((o) => <CardOferta key={o.id} o={o} />)}
+        {intercalar(ofertas, 8).map((x) => ('oferta' in x
+          ? <CardOferta key={x.oferta.id} o={x.oferta} />
+          : <EspacoAnuncio key={`anuncio-${x.espaco}`} />))}
       </div>
       {total != null && ofertas.length < total && (
         <button type="button" class="botao botao-grande" disabled={carregando} onClick={() => carregar(ofertas.length)}>
