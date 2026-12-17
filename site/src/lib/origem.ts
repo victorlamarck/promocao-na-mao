@@ -60,3 +60,13 @@ export function origemAtual(search: string, agora = Date.now()): Origem | null {
     return daUrl;
   }
 }
+
+/** Etapa do funil do site (site_funil_registrar, migration 36) que um evento conta, ou null se não conta.
+ * "chegou" só vale para quem veio de anúncio; o clique em baixar sem anúncio fica no público "site". */
+export function etapaDoFunil(nome: string, params: Record<string, string | null | undefined>) {
+  const { loja, publico, criativo } = params;
+  if (nome === 'chegou_do_anuncio' && publico) return { etapa: 'chegou', publico, criativo: criativo ?? null };
+  if (nome === 'clique_baixar' && (loja === 'android' || loja === 'ios'))
+    return { etapa: `baixar_${loja}`, publico: publico ?? 'site', criativo: criativo ?? null };
+  return null;
+}

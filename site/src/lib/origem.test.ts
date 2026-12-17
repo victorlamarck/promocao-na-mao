@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lerOrigem, linkDaLoja, origemAtual } from './origem.ts';
+import { etapaDoFunil, lerOrigem, linkDaLoja, origemAtual } from './origem.ts';
 
 const play = 'https://play.google.com/store/apps/details?id=br.com.promocaonamao.app';
 const apple = 'https://apps.apple.com/app/id6831775636';
@@ -49,4 +49,16 @@ test('origem guardada vale por 30 dias; a da URL troca a guardada', () => {
   assert.deepEqual(origemAtual('', 29 * dia), { p: 'jovens', c: 'A1' });
   assert.equal(origemAtual('', 31 * dia), null);
   assert.deepEqual(origemAtual('?p=adultos', 32 * dia), { p: 'adultos', c: null });
+});
+
+test('funil do site: chegada do anúncio e clique em baixar', () => {
+  assert.deepEqual(etapaDoFunil('chegou_do_anuncio', { publico: 'adultos', criativo: 'B2' }),
+    { etapa: 'chegou', publico: 'adultos', criativo: 'B2' });
+  assert.equal(etapaDoFunil('chegou_do_anuncio', {}), null);
+  assert.deepEqual(etapaDoFunil('clique_baixar', { loja: 'android', onde: 'folha', publico: 'jovens', criativo: undefined }),
+    { etapa: 'baixar_android', publico: 'jovens', criativo: null });
+  assert.deepEqual(etapaDoFunil('clique_baixar', { loja: 'ios', onde: 'rodape' }),
+    { etapa: 'baixar_ios', publico: 'site', criativo: null });
+  assert.equal(etapaDoFunil('clique_baixar', { loja: 'windows' }), null);
+  assert.equal(etapaDoFunil('faixa_app_fechada', {}), null);
 });
