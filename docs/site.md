@@ -127,6 +127,10 @@ O anúncio da Meta aponta para o site com `?p=<público>&c=<criativo>` (`p` = `j
   "Abrir no app". `/baixar` manda o celular direto para a loja (Android: abre o app se já estiver instalado).
 - Eventos (GA4 e, com aceite, Pixel): `chegou_do_anuncio` e `clique_baixar` (`loja`, `onde`, `publico`, `criativo`).
   No GA4, registrar `publico`, `criativo`, `loja` e `onde` como dimensões personalizadas (escopo evento).
+- Os mesmos dois eventos vão também para o banco (`site_funil_registrar`, migration 36 do privado; `evento()` em
+  `lib/medir.ts`, etapa em `etapaDoFunil` de `lib/origem.ts`): contagem agregada por dia, público e criativo, sem
+  cookie, que vale mesmo sem o aceite. O GA4 do site só mede quem aceita os cookies, então é essa contagem que
+  compara os criativos (relatório `funil_do_site()` no Studio, só o dev).
 - Cookies (LGPD): o GA4 começa no modo de consentimento negado (contagem sem cookie); a faixa do rodapé (depois da
   folha) pergunta; o Pixel só carrega com "Aceitar". Texto em `/privacidade#cookies`.
 
