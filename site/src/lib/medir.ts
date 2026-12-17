@@ -1,7 +1,10 @@
 // Estatística do site: GA4 (o mesmo do app, no Firebase) e Pixel da Meta (anúncios).
 // LGPD: sem aceite, o GA4 fica no "modo de consentimento" do Google (contagens sem cookie) e o Pixel nem carrega.
 // O gtag começa no <head> (Base.astro), já com o consentimento salvo; aqui ficam o aceite, o Pixel e os eventos.
-import { metaPixelId } from './config';
+// A chegada do anúncio e o clique em baixar também vão para o banco (site_funil_registrar, migration 36): contagem
+// agregada, sem cookie e sem quem foi, que vale mesmo sem o aceite. É ela que compara os criativos.
+import { metaPixelId, supabaseUrl, supabaseChave } from './config';
+import { etapaDoFunil } from './origem';
 
 type Fn = (...a: unknown[]) => void;
 interface Fbq { (...a: unknown[]): void; callMethod?: Fn; queue: unknown[]; push: unknown; loaded: boolean; version: string }
@@ -39,4 +42,14 @@ export function evento(nome: string, params: Record<string, string | null | unde
   const limpos = Object.fromEntries(Object.entries(params).filter(([, v]) => v));
   w.gtag?.('event', nome, limpos);
   w.fbq?.('trackCustom', nome, limpos);
+  const funil = etapaDoFunil(nome, params);
+  if (funil && supabaseUrl) {
+    // keepalive: o clique em baixar sai da página logo em seguida, e o envio termina mesmo assim
+    fetch(`${supabaseUrl}/rest/v1/rpc/site_funil_registrar`, {
+      method: 'POST',
+      keepalive: true,
+      headers: { apikey: supabaseChave, Authorization: `Bearer ${supabaseChave}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(funil),
+    }).catch(() => undefined);
+  }
 }

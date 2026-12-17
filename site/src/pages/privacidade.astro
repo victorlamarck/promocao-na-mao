@@ -68,7 +68,10 @@ const email = 'oi.promocaonamao@gmail.com';
       No site usamos o <strong>Google Analytics</strong> (o mesmo do app, no Firebase) para contar as visitas, as
       páginas abertas e os toques nos botões de baixar o app. Quando você chega por um anúncio nosso, guardamos no
       navegador, por até 30 dias, de qual anúncio veio (por exemplo, "jovens" e "A2"), para saber quais anúncios
-      funcionam. Não guardamos nada disso no nosso banco de dados, e não ligamos essas contagens à sua lista.
+      funcionam. No nosso banco de dados contamos, juntando todo mundo em um total por dia, quantas pessoas
+      chegaram de cada anúncio e quantas tocaram em baixar o app (Android ou iPhone). Essa contagem guarda só o
+      dia, o anúncio e o total: não guardamos quem foi nem o seu IP, não usa cookie e não é ligada à sua lista.
+      Ela é apagada depois de 400 dias.
     </p>
     <p>
       Na primeira visita perguntamos se você aceita os <strong>cookies de medição</strong>. Se aceitar, o Google
