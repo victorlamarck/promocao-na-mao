@@ -22,13 +22,13 @@ export default function CardOferta({ o, mostrarMercado = true, principal = false
   const unidade = porUnidade(o.preco_referencia, o.unidade_referencia, valor);
   const tam = tamanho(o);
   return (
-    <article class={principal ? 'card card-principal' : 'card'} data-oferta={o.id} data-nome={nome}>
+    <article class={principal ? 'card card-principal' : 'card'} data-oferta={o.id} data-nome={nome} data-fim={o.validade_fim}>
       {/* a data vai sempre: na página do mercado, os encartes da mesma rede vencem em dias diferentes */}
       <span class="card-mercado">
         {mostrarMercado && <><span class="ponto" style={{ background: m.cor }} />{o.rede_nome} · </>}
         até {diaMes(o.validade_fim)}
       </span>
-      {/* nas páginas estáticas, "hoje" é o dia do build (refeito todo dia às 00:05) */}
+      {/* nas páginas estáticas, "hoje" é o dia do build; scripts/validade.ts corrige no dia de quem abre */}
       <Vence fim={o.validade_fim} />
       {atacado(o) && <span class="etiqueta etiqueta-condicao">Preço de atacado</span>}
       {/* foto decorativa (alt vazio): o nome vem logo abaixo. Sem foto, o ícone da categoria com "Sem foto" */}
