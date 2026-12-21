@@ -13,7 +13,8 @@ function visto() { try { return localStorage.getItem(VISTO) === '1'; } catch { r
 function marcarVisto() { try { localStorage.setItem(VISTO, '1'); } catch { /* sem storage: aparece de novo, sem problema */ } }
 
 
-if (folha && !visto()) {
+// /ofertas/ é porta de entrada do Google (que rebaixa página coberta por aviso) e o app não abre esse endereço: só a faixa
+if (folha && !visto() && !location.pathname.startsWith('/ofertas/')) {
   // as lojas já com a origem do anúncio (t45): o Android cai na Play com o referrer, o iPhone na App Store com o ct
   const o = origemAtual(location.search), d = folha.dataset;
   const link = linkDoApp(navigator.userAgent, location, {
