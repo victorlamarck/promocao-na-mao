@@ -1,3 +1,9 @@
+v 0.14.1
+
+- Pôs na lista? O app pergunta se você quer aviso na próxima oferta
+- Tocar num aviso abre a tela uma vez só
+_______________________________________________________________________________________________________________________
+
 v 0.14.0
 
 - Anote itens à mão direto na tela da sua lista

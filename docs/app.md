@@ -402,7 +402,7 @@ Testar sem enviar: `node extracao/avisar.mjs --teste` (autoteste) e
 
 **No app** (`features/avisos/avisos.dart`): o sino na tela do mercado pede a permissão de notificação
 (Android 13+ e iPhone), assina/desassina o tópico e guarda os mercados ligados no aparelho. Tocar na notificação
-abre `data.rota`. Ícone: `res/drawable/ic_notificacao.xml` (etiqueta branca), cor da marca.
+abre `data.rota`, uma vez só por aviso (`avisoJaAberto`: com o app fechado o Android entrega o toque em dobro). Ícone: `res/drawable/ic_notificacao.xml` (etiqueta branca), cor da marca.
 
 **Produto em oferta** (migration 20 do privado): o sino na tela da **oferta** assina `produto-<codigo>`, o código do
 produto do catálogo que vem em `itens[].produto_codigo` (`Oferta.produtoCodigo`; sem sino se a oferta não tem
@@ -410,6 +410,11 @@ produto ou se as alternativas são produtos diferentes). Depois do catálogo, `a
 "<produto> em oferta — R$ X no <mercado>, até dd/mm", abrindo `/oferta/<id>`; o mesmo produto no máximo a cada
 7 dias. Os produtos ligados ficam no aparelho (`avisos_produtos`). O mesmo sino aparece em cada item da lista que veio
 de oferta com produto (`ItemLista.produtoCodigo`, `lista_ler` da migration 25; some depois de pego).
+
+**Oferecer o sino** (`features/avisos/oferecer_aviso.dart`, 21/12/2026: em um mês, só 1 pessoa de GV tinha achado o sino):
+depois de "Adicionar", se a oferta tem produto e o aviso está desligado, uma folha pergunta "Avisar na próxima oferta?".
+No máximo 1 vez por dia, e nunca mais depois de 2 "Agora não" (`aviso_oferecido_em` e `aviso_recusas` no aparelho).
+A permissão de notificação do celular só é pedida depois do "Me avise".
 
 **Meus avisos** (`/avisos`, sino no topo da Início; `features/avisos/meus_avisos_page.dart`): os produtos e mercados
 ligados neste aparelho, com os nomes lidos das tabelas `produto` e `rede`; o sino de cada linha desliga (a linha fica
@@ -449,6 +454,7 @@ Notifications service (APNs)** → baixar o `.p8` (uma vez só) e anotar o **Key
   | `lista_compartilhada` | copiou o link ou abriu o WhatsApp | `como` (link/whatsapp), `permissao` |
   | `lista_comparada` | apareceu "Quanto a lista sai em cada mercado" | `mercados` |
   | `aviso_ligado` | ligou um sino | `tipo` (mercado/produto) |
+  | `aviso_oferecido` | respondeu à pergunta "Avisar na próxima oferta?" (fechar sem responder = `nao`) | `resposta` (sim/nao) |
   | `notificacao_aberta` | abriu o app tocando num aviso | `tipo` (mercado/produto) |
   | `anuncio_visto` / `anuncio_clique` | anúncio vendido ficou metade na tela por 1 s / foi tocado (o número para o anunciante é o do banco, `anuncio_contagem`) | `anuncio_id`, `espaco` (inicio/mercado/oferta) |
   | `anuncie_aqui_clique` | tocou em "Anuncie aqui" | `espaco` |

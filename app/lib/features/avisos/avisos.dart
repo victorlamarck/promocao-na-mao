@@ -68,7 +68,19 @@ Future<void> iniciarAvisos() async {
   if (inicial != null) _abrir(inicial);
 }
 
+String? _ultimoAberto;
+
+/// O mesmo aviso pode chegar duas vezes no Android, com o app fechado (getInitialMessage e onMessageOpenedApp):
+/// a tela abria em dobro. Vale só a primeira.
+@visibleForTesting
+bool avisoJaAberto(String? id) {
+  if (id != null && id == _ultimoAberto) return true;
+  _ultimoAberto = id;
+  return false;
+}
+
 void _abrir(RemoteMessage m) {
+  if (avisoJaAberto(m.messageId)) return;
   final rota = m.data['rota'];
   if (rota is String && (rota.startsWith('/mercado/') || rota.startsWith('/oferta/'))) {
     evento('notificacao_aberta', {'tipo': rota.startsWith('/mercado/') ? 'mercado' : 'produto'});

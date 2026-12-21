@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'analytics.dart';
+import '../features/avisos/oferecer_aviso.dart';
 import '../features/lista/lista.dart';
 import 'formato.dart';
 import 'modelos.dart';
@@ -232,10 +233,12 @@ class BotaoAdicionar extends StatelessWidget {
             onPressed: () async {
               try {
                 await Lista.minha.adicionar(oferta);
-                if (context.mounted) avisar(context, 'Adicionado no ${oferta.redeNome}');
               } catch (_) {
                 if (context.mounted) avisar(context, 'Não deu para adicionar agora. Tenta de novo?', verLista: false);
+                return;
               }
+              if (!context.mounted || await oferecerAviso(context, oferta)) return;
+              if (context.mounted) avisar(context, 'Adicionado no ${oferta.redeNome}');
             },
             icon: const Icon(Icons.add, size: 20),
             label: Text(altura > 48 ? 'Adicionar à lista' : 'Adicionar'),
