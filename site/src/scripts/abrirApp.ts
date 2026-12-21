@@ -9,12 +9,14 @@ import { evento } from '../lib/medir';
 const folha = document.getElementById('abrir-app');
 const VISTO = 'abrir_app_visto';
 
+const naBaixar = location.pathname.startsWith('/baixar'); // a página já é o convite: nada por cima dos botões dela
+
 function visto() { try { return localStorage.getItem(VISTO) === '1'; } catch { return false; } }
 function marcarVisto() { try { localStorage.setItem(VISTO, '1'); } catch { /* sem storage: aparece de novo, sem problema */ } }
 
 
 // /ofertas/ é porta de entrada do Google (que rebaixa página coberta por aviso) e o app não abre esse endereço: só a faixa
-if (folha && !visto() && !location.pathname.startsWith('/ofertas/')) {
+if (folha && !naBaixar && !visto() && !location.pathname.startsWith('/ofertas/')) {
   // as lojas já com a origem do anúncio (t45): o Android cai na Play com o referrer, o iPhone na App Store com o ct
   const o = origemAtual(location.search), d = folha.dataset;
   const link = linkDoApp(navigator.userAgent, location, {
@@ -44,7 +46,7 @@ if (folha && !visto() && !location.pathname.startsWith('/ofertas/')) {
 const faixa = document.getElementById('faixa-app');
 const FECHADA = 'faixa_app_fechada';
 function fechadaEm() { try { return localStorage.getItem(FECHADA); } catch { return null; } }
-if (faixa && /Android/i.test(navigator.userAgent) && (!folha || folha.hidden) && !faixaFechadaRecente(fechadaEm(), Date.now())) {
+if (faixa && !naBaixar && /Android/i.test(navigator.userAgent) && (!folha || folha.hidden) && !faixaFechadaRecente(fechadaEm(), Date.now())) {
   faixa.hidden = false;
   faixa.querySelector('.faixa-app-fechar')!.addEventListener('click', () => {
     faixa.hidden = true;

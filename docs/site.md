@@ -139,6 +139,9 @@ O anúncio da Meta aponta para o site com `?p=<público>&c=<criativo>` (`p` = `j
   (`vizinhas` usa a de adultos). Enquanto a loja não aprova a página, ela mostra a ficha padrão.
 - Botões de baixar: `<a data-loja="android|ios" data-onde="...">` (prévia do gráfico, `/baixar`) e a folha
   "Abrir no app". `/baixar` manda o celular direto para a loja (Android: abre o app se já estiver instalado).
+  Dentro do Instagram e do Facebook (`navegadorInterno`, `lib/app.ts`) ele **não redireciona**: mostra só o botão da loja
+  certa, com o link https (o de intent não é garantido lá), e o `clique_baixar` é o toque de verdade. A folha e a faixa
+  do app não aparecem no `/baixar`.
 - Eventos (GA4 e, com aceite, Pixel): `chegou_do_anuncio` e `clique_baixar` (`loja`, `onde`, `publico`, `criativo`).
   No GA4, registrar `publico`, `criativo`, `loja` e `onde` como dimensões personalizadas (escopo evento).
 - Os mesmos dois eventos vão também para o banco (`site_funil_registrar`, migration 36 do privado; `evento()` em

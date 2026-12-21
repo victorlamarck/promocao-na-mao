@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { faixaFechadaRecente, idAppStore, linkDoApp } from './app.ts';
+import { faixaFechadaRecente, idAppStore, linkDoApp, navegadorInterno } from './app.ts';
 
 const local = { host: 'www.promocaonamao.com.br', pathname: '/l/abc123', search: '' };
 const lojas = { android: 'https://play.google.com/store/apps/details?id=br.com.promocaonamao.app', ios: 'https://apps.apple.com/app/id1', pacote: 'br.com.promocaonamao.app' };
@@ -25,4 +25,12 @@ test('faixa do Android fechada: some por 30 dias', () => {
   assert.equal(faixaFechadaRecente(String(agora - 29 * dia), agora), true);
   assert.equal(faixaFechadaRecente(String(agora - 31 * dia), agora), false);
   assert.equal(faixaFechadaRecente('lixo', agora), false);
+});
+test('navegador de dentro do Instagram e do Facebook', () => {
+  const chrome = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+  assert.equal(navegadorInterno(chrome), false);
+  assert.equal(navegadorInterno(chrome + ' Instagram 358.0.0.51.95 Android'), true);
+  assert.equal(navegadorInterno(chrome + ' [FB_IAB/FB4A;FBAV/490.0.0.63.82;]'), true);
+  assert.equal(linkDoApp(chrome + ' Instagram 358.0.0.51.95 Android', local, lojas), lojas.android); // sem intent lá dentro
+  assert.equal(navegadorInterno('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/22B83 [FBAN/FBIOS;FBAV/490.0]'), true);
 });
