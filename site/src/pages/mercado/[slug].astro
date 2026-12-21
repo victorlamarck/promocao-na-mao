@@ -33,7 +33,7 @@ const visiveis = 8; // por seção; o resto abre em "Ver todas" (continua no HTM
       <span class="avatar" style={`background: ${m.cor}`}>{m.logo ? <img src={m.logo} alt="" /> : m.sigla}</span>
       <div>
         <h1 style="font-size: 32px; line-height: 38px">Ofertas {rede.nome}</h1>
-        <span class="suave">{rede.ofertas} ofertas · {rede.lojas} {rede.lojas === 1 ? 'loja' : 'lojas'} em GV · {valeAte(rede.ate)}</span>
+        <span class="suave"><span id="total-ofertas">{rede.ofertas}</span> ofertas · {rede.lojas} {rede.lojas === 1 ? 'loja' : 'lojas'} em GV · {valeAte(rede.ate)}</span>
       </div>
     </div>
     <Sino tipo="mercado" nome={rede.nome} />
@@ -54,7 +54,7 @@ const visiveis = 8; // por seção; o resto abre em "Ver todas" (continua no HTM
       </div>
       {lista.length > visiveis && (
         <details class="mais">
-          <summary class="botao">Ver todas as {lista.length}</summary>
+          <summary class="botao">Ver todas as <span data-total>{lista.length}</span></summary>
           <div class="grade-ofertas">
             {lista.slice(visiveis).map((o) => <CardOferta o={o} mostrarMercado={false} />)}
           </div>
