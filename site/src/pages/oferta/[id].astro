@@ -7,6 +7,7 @@ import Comparacao from '../../components/Comparacao.tsx';
 import PreviaGrafico from '../../components/PreviaGrafico.astro';
 import Sino from '../../components/Sino.astro';
 import { dados } from '../../lib/dados';
+import { tipoDaOferta } from '../../lib/tipos';
 import { mercado, nomeDaOferta, reais, valeAte } from '../../lib/formato';
 
 export async function getStaticPaths() {
@@ -19,6 +20,7 @@ export async function getStaticPaths() {
 const { o, outras } = Astro.props;
 const nome = nomeDaOferta(o);
 const m = mercado(o.rede_slug);
+const tipo = tipoDaOferta(o);
 const preco = o.preco == null ? 'preço só na loja' : reais(o.preco);
 const doCatalogo = o.itens.some((i) => i.produto_id != null); // gráfico e sino do app só existem para produto do catálogo
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -42,6 +44,7 @@ const ld = {
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
           <a class="botao" href={`https://www.google.com/maps/search/${encodeURIComponent(`${o.rede_nome} Governador Valadares`)}`} target="_blank" rel="noopener">Como chegar</a>
           <a class="botao" href={`/mercado/${o.rede_slug}/`}>Mais ofertas do {o.rede_nome}</a>
+          {tipo && <a class="botao" href={`/ofertas/${tipo.slug}/`}>Ofertas de {tipo.frase} em GV</a>}
         </div>
         {doCatalogo && <Sino tipo="produto" nome={nome} />}
       </div>

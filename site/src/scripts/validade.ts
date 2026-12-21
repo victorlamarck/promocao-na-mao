@@ -60,6 +60,8 @@ function conferir() {
   }
   const total = document.getElementById('total-ofertas');
   if (total) total.textContent = String(visiveis(document));
+  const vazio = document.getElementById('sem-ofertas'); // página do tipo de produto
+  if (vazio) vazio.hidden = visiveis(document) > 0;
 }
 
 conferir();

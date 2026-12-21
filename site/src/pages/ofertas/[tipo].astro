@@ -1,0 +1,93 @@
+---
+// Uma página fixa por tipo de produto (lib/tipos.ts): "café em oferta em Governador Valadares". Existe sempre, mesmo
+// sem oferta no dia (aí avisa, mostra os parecidos e fica fora do Google até voltar a ter).
+// O que fala de preço leva data-fim: scripts/validade.ts esconde quando a oferta vence antes do próximo build.
+import Base from '../../layouts/Base.astro';
+import CardOferta from '../../components/CardOferta.tsx';
+import Anuncio from '../../components/Anuncio.astro';
+import Sino from '../../components/Sino.astro';
+import { dados } from '../../lib/dados';
+import { atacado, condicaoCurta, mercado, nomeDaOferta, porUnidade } from '../../lib/formato';
+import { ofertasDoTipo, tipos } from '../../lib/tipos';
+
+export function getStaticPaths() {
+  return tipos.map((t) => ({ params: { tipo: t.slug }, props: { t } }));
+}
+
+const { t } = Astro.props;
+const { ofertas, anuncios, redes } = await dados();
+const lista = ofertasDoTipo(t, ofertas);
+const visiveis = 24; // o resto abre em "Ver todas" (continua no HTML, para o Google)
+const unidade = { kg: 'quilo', l: 'litro', un: 'unidade' }[t.por];
+const por = new Intl.ListFormat('pt-BR');
+
+const porMercado = redes.map((r) => ({ nome: r.nome, n: lista.filter((o) => o.rede_id === r.id).length })).filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
+const primeiroFim = lista.map((o) => o.validade_fim).sort()[0];
+const menor = lista.find((o) => o.preco_referencia != null && o.unidade_referencia === t.por);
+const clube = menor?.preco_clube != null && (menor.preco == null || menor.preco_clube < menor.preco);
+const ressalva = !menor ? null : clube ? `com ${mercado(menor.rede_slug).clube ?? 'clube'}` : atacado(menor) ? 'preço de atacado' : condicaoCurta(menor) ? 'veja a condição na oferta' : null;
+const parecidos = t.parecidos.map((s) => tipos.find((x) => x.slug === s)!);
+const descricao = lista.length
+  ? `Compare as ofertas de ${t.frase} nos supermercados de Governador Valadares: ${por.format(porMercado.map((r) => r.nome))}. Preço por ${unidade} e validade de cada encarte.`
+  : `Ofertas de ${t.frase} nos supermercados de Governador Valadares, com preço por ${unidade} e validade de cada encarte.`;
+---
+<Base titulo={`${t.nome} em oferta em Governador Valadares`} descricao={descricao} indexar={lista.length > 0} comLista>
+  <section class="secao">
+    <a href="/" class="suave">← Todas as ofertas</a>
+    <div>
+      <h1 style="font-size: 32px; line-height: 38px; margin: 0">{t.nome} em oferta em Governador Valadares</h1>
+      {lista.length > 0 && <span class="suave">Ofertas valendo: <span id="total-ofertas">{lista.length}</span></span>}
+    </div>
+    {menor && (
+      <p style="margin: 0" data-fim={menor.validade_fim}>
+        O menor preço por {unidade} é o de <a href={`/oferta/${menor.id}/`}>{nomeDaOferta(menor)}</a>, no {menor.rede_nome}:{' '}
+        <strong>{porUnidade(menor.preco_referencia, menor.unidade_referencia)}</strong>{ressalva && ` (${ressalva})`}.
+      </p>
+    )}
+    <p id="sem-ofertas" class="tracejado" style="margin: 0" hidden={lista.length > 0}>
+      Nenhum mercado está com {t.frase} em oferta agora. Os encartes mudam toda semana: volte amanhã ou veja os parecidos.
+    </p>
+    <Sino tipo="tipo" nome={t.frase} />
+  </section>
+
+  {lista.length > 0 && (
+    <section class="secao" aria-label={`Ofertas de ${t.frase}`}>
+      <div class="grade-ofertas">{lista.slice(0, visiveis).map((o) => <CardOferta o={o} />)}</div>
+      {lista.length > visiveis && (
+        <details class="mais">
+          <summary class="botao">Ver todas as <span data-total>{lista.length}</span></summary>
+          <div class="grade-ofertas">{lista.slice(visiveis).map((o) => <CardOferta o={o} />)}</div>
+        </details>
+      )}
+    </section>
+  )}
+
+  <section class="secao texto">
+    <h2>Como comparar</h2>
+    {primeiroFim && (
+      <p data-fim={primeiroFim}>
+        Há ofertas de {t.frase} em {porMercado.length} {porMercado.length === 1 ? 'mercado' : 'mercados'} de Governador Valadares:{' '}
+        {por.format(porMercado.map((r) => `${r.nome} (${r.n})`))}.
+      </p>
+    )}
+    <p>
+      A ordem é pelo preço por {unidade}, para você comparar embalagens e marcas diferentes. As ofertas em que o encarte não deixa fazer
+      essa conta ficam no fim. Preço de clube, de atacado e "só na loja online" aparecem avisados em cada oferta.{' '}
+      <a href="/sobre/">Como funciona o Promoção na Mão</a>.
+    </p>
+  </section>
+
+  <section class="secao" aria-labelledby="parecidos">
+    <h2 id="parecidos">Veja também</h2>
+    <nav class="atalhos" aria-label="Produtos parecidos">
+      {parecidos.map((p) => <a class="botao" style="flex: none" href={`/ofertas/${p.slug}/`}>{p.nome}</a>)}
+    </nav>
+  </section>
+  <Anuncio formato="banner" vendidos={anuncios} />
+</Base>
+
+<style>
+  .mais summary { list-style: none; }
+  .mais summary::-webkit-details-marker { display: none; }
+  .mais[open] summary { display: none; } /* aberto, as ofertas continuam a grade de cima */
+</style>

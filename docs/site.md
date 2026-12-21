@@ -93,6 +93,18 @@ oferta vencida, refaz o selo e acerta os totais da página do mercado. A página
 - Tempo real: no máximo uma leitura por segundo (`recarregarLogo` em `lib/lista.ts`).
 - Prévias: caracteres de controle saem do texto (`escapar`), senão um nome vindo do PDF derruba o build.
 
+## Páginas por tipo de produto (`/ofertas/<slug>/`)
+
+"Café em oferta em Governador Valadares": 30 páginas fixas (`lib/tipos.ts`, `pages/ofertas/[tipo].astro`), feitas para
+o Google. A página de uma oferta some quando o encarte vence; a do tipo fica.
+- Quem é do tipo sai do **começo do nome** do item (regras `sim`/`nao`); etiqueta com produtos de tipos diferentes não entra
+  em nenhum. Tipo novo: uma linha em `tipos` e um caso em `tipos.test.ts`.
+- Ordem: menor preço por kg, litro ou unidade (`preco_referencia` do banco). O gráfico de preço continua só no app.
+- Sem oferta no dia: a página avisa, mostra os parecidos e sai com `noindex` até voltar a ter.
+- Links: "Por produto" na Início e o botão na página de cada oferta. `public/robots.txt` aponta o sitemap.
+- Nelas a folha "Abrir no app" não aparece (cobre a tela de quem chega do Google); fica a faixa do topo.
+- Medir pelo Search Console (consultas e cliques em `/ofertas/`) antes de criar mais.
+
 ## Prévia do link (WhatsApp)
 
 Toda página tem `og:image` 1200×630, gerada no build por `src/pages/previa/[id].png.ts`
