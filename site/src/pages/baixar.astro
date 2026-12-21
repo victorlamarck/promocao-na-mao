@@ -1,7 +1,8 @@
 ---
 // /baixar: um link só para Android e iPhone (anúncios, rodapé, QR impresso). No celular manda direto para a loja
 // certa com a origem do anúncio (p e c, src/lib/origem.ts); no Android, com o app instalado, abre o app.
-// No computador mostra os dois botões.
+// Dentro do Instagram e do Facebook (de onde vêm os anúncios) não redireciona: mostra só o botão da loja certa, e o
+// clique_baixar conta o toque de verdade. No computador mostra os dois botões.
 // shortcut: sem QR code no computador (pediria uma dependência nova); se muita gente chegar pelo computador, pôr um.
 import Base from '../layouts/Base.astro';
 import { lojaAndroid, lojaIos, pacoteAndroid } from '../lib/config';
@@ -19,13 +20,18 @@ import { lojaAndroid, lojaIos, pacoteAndroid } from '../lib/config';
 </Base>
 
 <script>
+  import { navegadorInterno } from '../lib/app';
   import { linkDaLoja, origemAtual } from '../lib/origem';
   import { evento } from '../lib/medir';
 
   const d = document.querySelector<HTMLElement>('.baixar')!.dataset;
   const ua = navigator.userAgent, o = origemAtual(location.search);
   const loja = /Android/i.test(ua) && d.android ? 'android' : /iPhone|iPad|iPod/i.test(ua) && d.ios ? 'ios' : null;
-  if (loja) {
+  if (loja && navegadorInterno(ua)) {
+    // o link e a contagem do toque são os do src/scripts/medir.ts
+    for (const a of document.querySelectorAll<HTMLElement>('.baixar a[data-loja]')) a.hidden = a.dataset.loja !== loja;
+    document.querySelector<HTMLElement>('.baixar .suave')!.hidden = true;
+  } else if (loja) {
     const url = linkDaLoja(loja, loja === 'android' ? d.android! : d.ios!, o);
     // Android: link de intent para a Início do app; sem o app instalado, o Android abre a Play (fallback)
     const destino = loja === 'android'
