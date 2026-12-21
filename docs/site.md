@@ -80,7 +80,9 @@ controladora; o site só muda no próximo build depois de atualizar o secret.
 
 `components/Vence.tsx` (`avisoValidade` em `lib/formato.ts`): "Vence hoje" / "Vence amanhã" no card e nos
 itens da lista; "Encarte venceu" nos itens da lista. "Hoje" é o dia em GV (`hojeEmGV`), não o fuso de quem
-roda: nas páginas estáticas vale o dia do build, que é refeito todo dia às 00:05.
+roda. As páginas estáticas saem com o dia do build, e `scripts/validade.ts` confere de novo no navegador: esconde a
+oferta vencida, refaz o selo e acerta os totais da página do mercado. A página da própria oferta continua, com
+"Encarte venceu".
 
 ## Segurança
 
@@ -136,7 +138,9 @@ O anúncio da Meta aponta para o site com `?p=<público>&c=<criativo>` (`p` = `j
 
 ## Esteira (`.github/workflows/site.yml`)
 
-As páginas são estáticas: uma oferta que vence hoje só sai do site quando ele é gerado de novo.
+As páginas são estáticas: uma oferta que vence hoje só sai do HTML quando ele é gerado de novo (até lá, o navegador a
+esconde, ver "Selo de validade"). O agendamento das 00:05 costuma atrasar horas: o GitHub não garante o horário
+(em 12/2026 rodou entre 06:01 e 19:54).
 Por isso a esteira refaz o site também depois de cada importação (o `dados.yml` do repositório privado manda o aviso
 `repository_dispatch: dados`, com o secret `SITE_DISPATCH_TOKEN`) e todo dia de madrugada.
 
