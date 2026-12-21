@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import CardOferta from '../components/CardOferta.tsx';
 import Anuncio from '../components/Anuncio.astro';
 import { dados } from '../lib/dados';
+import { ofertasDoTipo, tipos } from '../lib/tipos';
 import { diaMes, mercado, intercalar, atualizadoEm } from '../lib/formato';
 
 const { ofertas, redes, lojas, anuncios, inicio } = await dados();
@@ -13,6 +14,7 @@ const porId = new Map(ofertas.map((o) => [o.id, o]));
 const hoje = inicio.flatMap((id) => porId.get(id) ?? []);
 
 const grade = intercalar(hoje, 8);
+const comOferta = tipos.filter((t) => ofertasDoTipo(t, ofertas).length > 0);
 const ultima = redes.map((r) => r.atualizado_em).sort().at(-1);
 const pontos = lojas.map((l) => [l.rede_id, Number(l.lat), Number(l.lng)]);
 ---
@@ -50,6 +52,15 @@ const pontos = lojas.map((l) => [l.rede_id, Number(l.lat), Number(l.lng)]);
     </div>
     {redes.length === 0 && <p class="tracejado">Ainda não há encartes vigentes. Volte amanhã!</p>}
   </section>
+
+  {comOferta.length > 0 && (
+    <section class="secao" aria-labelledby="por-produto">
+      <h2 id="por-produto">Por produto</h2>
+      <nav class="atalhos" aria-label="Ofertas por produto">
+        {comOferta.map((t) => <a class="botao" style="flex: none" href={`/ofertas/${t.slug}/`}>{t.nome}</a>)}
+      </nav>
+    </section>
+  )}
 
   <section class="secao" id="ofertas" aria-labelledby="titulo-ofertas">
     <h2 id="titulo-ofertas">Ofertas de hoje</h2>

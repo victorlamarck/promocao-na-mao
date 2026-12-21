@@ -3,11 +3,12 @@
 // Os botões levam a origem do anúncio até a loja e contam o toque (src/scripts/medir.ts, data-loja e data-recurso).
 import { lojaAndroid, lojaIos } from '../lib/config';
 
-interface Props { tipo: 'produto' | 'mercado'; nome: string }
+interface Props { tipo: 'produto' | 'mercado' | 'tipo'; nome: string }
 const { tipo, nome } = Astro.props;
-const chamada = tipo === 'produto' ? 'Me avise quando entrar em oferta' : `Avise as ofertas novas do ${nome}`;
+const chamada = tipo === 'produto' ? 'Me avise quando entrar em oferta' : tipo === 'tipo' ? `Me avise das ofertas de ${nome}` : `Avise as ofertas novas do ${nome}`;
 const explica = tipo === 'produto'
   ? `No app, toque no sino desta oferta e a gente avisa no celular quando ${nome} entrar em oferta de novo.`
+  : tipo === 'tipo' ? 'No app, toque no sino do produto que você costuma comprar e a gente avisa no celular quando ele entrar em oferta.'
   : `No app, toque no sino do ${nome} e a gente avisa no celular quando sair encarte novo.`;
 ---
 {(lojaAndroid || lojaIos) && (
