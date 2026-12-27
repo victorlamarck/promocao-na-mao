@@ -127,9 +127,9 @@ telas cruas. Medidas: [Creative assets specifications](https://developer.apple.c
 O app reúne as ofertas dos encartes dos supermercados de Governador Valadares (MG, Brasil). Não tem login nem cadastro: todas as funções estão disponíveis ao abrir.
 - Busca: aba Buscar, digite "arroz" ou "café".
 - Lista de compras: toque em "Adicionar" numa oferta; a aba Lista mostra os itens separados por mercado e o botão Compartilhar gera um link.
-- Avisos (push): abra um mercado na aba Mercados e toque no sino.
+- Avisos (push): abra um mercado na aba Mercados e toque no sino. Ao adicionar uma oferta à lista, o app também pergunta (no máximo uma vez por dia) se quer aviso quando o produto voltar a ter oferta.
 - Localização é opcional e só ordena os mercados por distância, calculada no aparelho.
-- Os anúncios são do comércio local (vendidos por nós) e do Google AdMob. O app pergunta se pode rastrear (ATT) só para os anúncios do Google ficarem personalizados; recusar não muda nada no app.
+- Os anúncios são do comércio local (vendidos por nós) e do Google AdMob. O app pede a permissão de rastreamento (App Tracking Transparency) uma vez, logo depois das telas de boas-vindas na primeira abertura, para os anúncios do Google ficarem personalizados e, a partir da 0.14.2, para medir as instalações que vêm dos nossos anúncios no Facebook e no Instagram (SDK da Meta, ligado só para quem permite). Recusar não muda nada no app.
 ```
 
 ## Age Rating (questionário da Apple)
@@ -142,10 +142,12 @@ O app reúne as ofertas dos encartes dos supermercados de Governador Valadares (
 | Unrestricted Web Access | No | os links abrem só o site do app e o WhatsApp |
 | User-Generated Content | No | a lista compartilhada só vai para quem o dono manda o link; não é conteúdo público |
 | Messaging and Chat | No | |
+| Shared Location | No | a localização só ordena os mercados, no aparelho (pergunta nova, respondida em 27/12/2026) |
+| Dating and Relationships | No | pergunta nova, respondida em 27/12/2026 |
 | Advertising | **Yes** | AdMob e anúncios locais |
 | Parental Controls, Age Assurance | No | |
 
-Resultado esperado: 12+/13+ (por causa do álcool). Se a Apple calcular outra faixa, vale a dela.
+Resultado: 13+ (por causa do álcool). Se a Apple calcular outra faixa, vale a dela.
 
 ## App Privacy
 

@@ -85,10 +85,9 @@ Antes de publicar, confira com o dev:
   prometa "todo dia".
 - "Funciona com sinal fraco" — vale para a lista e a primeira página do Início e de cada mercado (docs/app.md);
   busca e detalhe da oferta precisam de internet. O texto não promete a busca.
-- "Aviso de ofertas novas" — só no Android por enquanto (iPhone precisa da chave APNs); a ficha é da Play.
+- "Aviso de ofertas" — no Android e no iPhone (chave APNs de produção no Firebase desde 21/12/2026).
 - "anúncios do comércio local e do Google": o AdMob entrou em 21/10/2026 (formulário de segurança dos dados revisto).
-- Evitados de propósito: "todos os mercados", "comparar preços"/"mais barato" (a comparação ainda não
-  existe), "melhor", "nº 1", "grátis" em destaque, emojis e CAIXA ALTA fora dos subtítulos curtos.
+- Evitados de propósito: "todos os mercados", "melhor", "nº 1", "grátis" em destaque, emojis e CAIXA ALTA fora dos subtítulos curtos.
 
 ## Categoria, tags e contato
 
@@ -96,7 +95,7 @@ Antes de publicar, confira com o dev:
 |---|---|
 | Tipo | App |
 | Categoria | **Compras** (alternativa: Estilo de vida; Compras é o que o usuário espera) |
-| Tags (até 5, escolhidas da lista fixa do Console) | as que existirem mais perto de: ofertas/cupons, lista de compras, supermercado/mercearia, compras locais. Não marcar "comparação de preços" (ainda não existe) |
+| Tags (até 5, escolhidas da lista fixa do Console) | as que existirem mais perto de: ofertas/cupons, lista de compras, supermercado/mercearia, compras locais. "Comparação de preços" também cabe: a lista compara os mercados |
 | E-mail de contato | oi.promocaonamao@gmail.com |
 | Site | https://www.promocaonamao.com.br |
 | Telefone | deixar em branco (opcional) |

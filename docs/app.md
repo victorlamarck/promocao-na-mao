@@ -441,8 +441,8 @@ até sair da tela, para religar). Tocar no produto busca por ele; no mercado, ab
 **iPhone.** A Apple só entrega notificação pelo serviço dela (APNs); o FCM repassa para lá usando uma **chave
 APNs** do nosso time. No app: `Runner.entitlements` (`aps-environment`) e `UIBackgroundModes` →
 `remote-notification` no `Info.plist`; antes de assinar o tópico, o app espera o token da Apple chegar
-(`_esperarApns`). Uma vez (dev): developer.apple.com → **Keys** → `+` → nome "APNs", marcar **Apple Push
-Notifications service (APNs)** → baixar o `.p8` (uma vez só) e anotar o **Key ID**; Firebase do **prod**
+(`_esperarApns`). A chave de **produção** está no Firebase do prod desde 21/12/2026. Se precisar de outra: developer.apple.com → **Keys** → `+` → nome "APNs", marcar **Apple Push
+Notifications service (APNs)** com o ambiente **Production** (a chave só de Sandbox não entrega no app da loja) → baixar o `.p8` (uma vez só) e anotar o **Key ID**; Firebase do **prod**
 (promocaonamao-1) → Configurações do projeto → **Cloud Messaging** → app iOS → **Chave de autenticação de APNs**
 → enviar o `.p8` com o Key ID e o Team ID. Se quiser testar push no app dev, a mesma chave vai no promocaonamao-f08a7.
 
