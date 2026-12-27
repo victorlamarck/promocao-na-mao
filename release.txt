@@ -1,2 +1,1 @@
-- Pôs na lista? O app pergunta se você quer aviso na próxima oferta
-- Tocar num aviso abre a tela uma vez só
+- Ajustes internos para mais gente de Valadares conhecer o app
