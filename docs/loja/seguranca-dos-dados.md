@@ -1,16 +1,17 @@
 # Play Console — Segurança dos dados
 
 Respostas para *Política → Conteúdo do app → Segurança dos dados*, conferidas no código em 20/10/2026
-(branch `dev`, commit `c4093e0`). Itens marcados **[confirmar]** precisam da decisão do dev.
-Crashlytics, Analytics, push (20/10) e **AdMob (21/10)** já estão aqui; outro SDK novo → refaça.
+e revistas a cada SDK novo: Crashlytics, Analytics e push (20/10), AdMob (21/10), SDK da Meta (0.14.2, 27/12).
+O que vale para o formulário é a tabela do [resumo](#resumo-para-conferir-antes-de-enviar); as seções explicam o porquê.
+Itens marcados **[confirmar]** precisam da decisão do dev. Outro SDK novo → refaça.
 
 ## O que foi conferido
 
 | Onde | O que tem |
 |---|---|
-| `app/pubspec.yaml` | `firebase_core`, `geolocator`, `go_router`, `google_fonts`, `shared_preferences`, `supabase_flutter`, `url_launcher`, `web`. **Sem** `firebase_analytics`, `firebase_crashlytics`, `firebase_messaging`, `google_mobile_ads`. |
+| `app/pubspec.yaml` | `firebase_core`, `geolocator`, `go_router`, `google_fonts`, `shared_preferences`, `supabase_flutter`, `url_launcher`, `web`. Mandam dados para fora: `firebase_analytics`, `firebase_crashlytics`, `firebase_messaging`, `google_mobile_ads` e `facebook_app_events`. |
 | `app/lib/main.dart` | `Firebase.initializeApp`, **Crashlytics** (travamentos), **Analytics** (tela vista, com o molde da rota, ex. `/l/:codigo`, nunca o código) e **Messaging** (`features/avisos/`, tópico por mercado, só se a pessoa ligar o sino). Atualizado em 20/10/2026. |
-| `AndroidManifest.xml` | `INTERNET` e `ACCESS_COARSE_LOCATION`. Sem `ACCESS_FINE_LOCATION`, `AD_ID`, câmera, contatos, arquivos. |
+| `AndroidManifest.xml` | `INTERNET`, `ACCESS_COARSE_LOCATION` e `POST_NOTIFICATIONS`; o `AD_ID` vem do SDK do AdMob. Sem `ACCESS_FINE_LOCATION`, câmera, contatos, arquivos. |
 | `app/lib/core/localizacao.dart` | `Geolocator.getCurrentPosition(accuracy: LocationAccuracy.low)`; depois **baixa** as lojas (`loja: rede_id, lat, lng`) e calcula a distância no aparelho. A posição não entra em nenhuma chamada ao servidor. |
 | `app/lib/features/lista/lista.dart` | Chamadas `lista_criar`, `lista_ler`, `lista_adicionar` (oferta ou **texto livre** até 120 caracteres), `lista_quantidade`, `lista_marcar`, `lista_nomear` (**nome do dono**, opcional, até 40), `lista_apagar`. O código de dono fica no aparelho (`shared_preferences`). |
 | Busca (`busca_page.dart`, `anuncios.dart`) | O termo digitado vai para `buscar_ofertas` / `anuncios_da_busca`. Desde a 0.13.4 (migration 35), o termo que fica 2 s na tela também vai para `busca_registrar`: contagem por dia e termo (`busca_termo`), sem quem buscou e sem IP. |
@@ -36,7 +37,7 @@ serviço** (processa por nossa conta), **não conta como compartilhar**. Mostrar
 pessoa mandou o link é ação iniciada por ela, com expectativa clara, e também **não conta como
 compartilhar** (regra do Play).
 
-### 1. Localização aproximada — **não declarar**
+### 1. Localização aproximada — a do GPS **não se declara** (a do AdMob, pelo IP, sim: ver adiante)
 
 - Coletada? **Não.** Usada só no aparelho para ordenar os mercados por distância; não é enviada nem
   guardada (conferido em `localizacao.dart`: a posição só entra em `distanciaKm`, local).
@@ -94,8 +95,8 @@ efêmero continua defensável (log técnico do prestador), mas vale olhar no pai
 
 - Com Analytics, Crashlytics e Messaging (20/10/2026), o Firebase cria o **installation ID** e o token de
   notificação → coletado, **não compartilhado**, obrigatório, finalidade Funcionalidade do app e Análise.
-  O app **não** lê Android ID, IMEI nem **ID de publicidade** (a permissão `AD_ID` é removida no manifest e
-  `google_analytics_adid_collection_enabled` = false).
+  O app **não** lê Android ID nem IMEI. O **ID de publicidade** é lido pelo AdMob e pelo SDK da Meta (seções adiante);
+  o Analytics não o usa (`google_analytics_adid_collection_enabled` = false).
 - O código secreto da lista é aleatório, criado pelo servidor, e identifica **a lista**, não o aparelho
   nem a pessoa; some com "Apagar minha lista". Minha leitura: não é "ID do dispositivo".
   Se quiser o lado mais conservador, declare "Outros IDs" → coletado, não compartilhado, obrigatório
@@ -110,8 +111,7 @@ já cita esses dados técnicos.
 ### 7. Não coletados (marcar nada)
 
 Localização exata · e-mail · telefone · endereço · contatos · fotos e vídeos · áudio · arquivos ·
-agenda · mensagens · informações financeiras · saúde · navegação na web · apps instalados ·
-ID de publicidade (sem AdMob; `AD_ID` removido).
+agenda · mensagens · informações financeiras · saúde · navegação na web · apps instalados.
 
 ## Com o AdMob (anúncios do Google no app, 21/10/2026)
 
@@ -164,7 +164,7 @@ Criptografia em trânsito: Sim. Pedido de exclusão: Sim.
    Para a Play, o ideal é a política citar também o app Android: código guardado no aparelho, localização
    pela permissão do sistema, e o Firebase (hoje só inicializado). Sugestão: um parágrafo "No app para
    celular" na mesma página.
-3. **Quando entrar AdMob**: declarar ID de publicidade (coletado e compartilhado, Publicidade), interações
+3. ~~**Quando entrar AdMob**~~ (entrou em 21/10/2026, declarado acima): declarar ID de publicidade (coletado e compartilhado, Publicidade), interações
    no app/diagnóstico conforme o formulário do SDK, ID de publicidade = Sim na outra declaração, e
    atualizar a política (hoje fala de AdSense no site).
 4. ~~Quando entrar Crashlytics/Analytics/Messaging~~ (entraram em 20/10/2026, declarados acima): declarar registros de falhas, diagnóstico, interações,
