@@ -1,6 +1,6 @@
 ---
 name: subir-versao
-description: Sobe uma versão nova do app para o teste interno da Play e o TestFlight. Atualiza os branches, vê o que mudou desde a última versão, escreve as notas (release.txt e versions.txt), testa o release no emulador (sozinho, sem pedir ao dev), abre os PRs e acompanha as esteiras Android e iOS, que publicam sozinhas quando a versão nova chega ao main. Use quando o dev disser "subir versão", "nova versão do app", "gerar o .aab" ou rodar /subir-versao.
+description: Sobe uma versão nova do app para o teste interno da Play e o TestFlight, das notas da versão ao teste do release e às esteiras. Use quando o dev pedir uma versão nova ou o .aab, e ao preparar qualquer PR que mude app/, que já leva a versão.
 argument-hint: "[X.Y.Z]"
 ---
 
@@ -12,7 +12,7 @@ O passo a passo de referência é `docs/app.md#publicar-no-android`; não repita
 Comandos rodam **neste repositório** (`promocao-na-mao`); aberto pela pasta controladora `C:\projetos\promocao`,
 faça `cd promocao-na-mao` antes. O Flutter fica em `app/`.
 
-## 1. Branches em dia (nunca gerar de código velho)
+## 1. Branches em dia
 
 1. `git status`: com mudança local, pergunte ao dev o que fazer (não descarte nada).
 2. `git fetch origin --prune` e compare local × GitHub (`git rev-list --left-right --count main...origin/main`, o mesmo
@@ -31,7 +31,8 @@ faça `cd promocao-na-mao` antes. O Flutter fica em `app/`.
 3. Crashlytics (MCP `firebase`, app prod `1:37454516892:android:ad7ea6ba3b6983a9d89359`): a versão atual já está no ar?
    Algum erro novo dela que esta versão deveria corrigir? Conte ao dev.
 4. Número novo: `$ARGUMENTS` se veio; senão proponha (correção → `X.Y.Z+1`; função nova → `X.Y+1.0`) e
-   **(dev)** confirme. O número depois do `+` **sempre** sobe 1 (a Play recusa versionCode repetido).
+   **(dev)** confirme. O número depois do `+` sobe 1 a cada versão (a Play recusa versionCode repetido).
+5. Já existe versão no `dev` que ainda não foi ao `main`? Ela cobre esta mudança também: ajuste só as notas.
 
 ## 3. Notas da versão (para quem usa o app, não para programador)
 
@@ -49,7 +50,7 @@ A esteira Android recusa se o topo do `versions.txt` não for `v` + a versão do
 ## 4. Testar antes (o que só quebra no release)
 
 1. `cd app && flutter analyze && flutter test` — tudo verde.
-2. Release no **emulador, feito por você**: nunca peça ao dev para testar (regra dele, 10/12/2026). Abra o emulador
+2. Release no **emulador, feito por você** (dev, 10/12/2026: ele recebe o trabalho já testado). Abra o emulador
    (`flutter emulators --launch Medium_Phone_API_37.0`; com outro aparelho no cabo, use `adb -s emulator-5554`).
    Erros do R8 (WorkManager, JNI do shared_preferences, ANR) só aparecem no build de release; o flavor dev passa pelo
    mesmo R8 sem mexer no app da Play:
@@ -64,12 +65,13 @@ A esteira Android recusa se o topo do `versions.txt` não for `v` + a versão do
    O que o emulador não cobrir: diga o que ficou sem teste e por quê, sem passar o teste para o dev.
 3. Pacotes travados de propósito no pubspec (`shared_preferences_android`, `webview_flutter_wkwebview`): não atualize.
 
-## 5. PRs (o dev faz os merges)
+## 5. PRs
 
-1. Branch `versao-X.Y.Z` a partir do `dev` atualizado; commit "App X.Y.Z+N: <resumo>" com o pubspec, o `release.txt`
-   e o `versions.txt`.
-2. PR → `dev`. **(dev)** merge.
-3. PR `dev` → `main` (título "Dev"). **(dev)** merge.
+1. Commit "App X.Y.Z+N: <resumo>" com o pubspec, o `release.txt` e o `versions.txt` **no ramo da própria mudança**, para
+   sair um PR só. Mudanças que já estão no `dev` sem versão: branch `versao-X.Y.Z` a partir dele.
+2. PR → `dev`. Com `gh pr checks <n> --watch` saindo 0 (sem pipe, que esconde a falha), faça o merge se o dev autorizou
+   nesta conversa; senão, pergunte.
+3. PR `dev` → `main` (título "Dev"). **(dev)** só com o "aprovado" dele: este merge publica nas lojas.
 
 ## 6. Mandar para a Play e o TestFlight (sozinho)
 

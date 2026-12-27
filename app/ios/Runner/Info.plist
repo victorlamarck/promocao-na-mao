@@ -79,8 +79,18 @@
 	<array>
 		<string>remote-notification</string>
 	</array>
+	<!-- SDK da Meta: só começa quando o Dart manda (meta.dart). MetaData desligado: senão vai à Meta o link que abriu o
+	     app, com o código secreto da lista. FacebookAppID e FacebookClientToken entram pela esteira (ios.yml). -->
+	<key>FacebookAutoInitEnabled</key>
+	<false/>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<false/>
+	<key>FBSDKAutoLogMetaDataEnabled</key>
+	<false/>
+	<key>FacebookDisplayName</key>
+	<string>Promoção na Mão</string>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Com a sua permissão, os anúncios ficam mais do seu interesse. São eles que mantêm o app gratuito.</string>
+	<string>Com a sua permissão, os anúncios ficam mais do seu interesse e sabemos quais dos nossos anúncios trazem gente para o app. São eles que mantêm o app gratuito.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
