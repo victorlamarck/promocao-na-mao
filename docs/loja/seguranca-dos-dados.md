@@ -127,6 +127,13 @@ identificadores (ID de publicidade, app set ID). Tudo com TLS. Por isso, além d
 - **Interações com o app**, **Diagnóstico** e **IDs do dispositivo ou outros** ganham "compartilhado: Sim" e as
   finalidades Publicidade e Prevenção de fraudes, além das que já tinham.
 
+## Com o SDK da Meta (0.14.2)
+
+Mede as instalações que vieram dos nossos anúncios no Facebook e no Instagram: manda instalação, abertura e "pôs item na
+lista" (sem dizer o item), com o ID de publicidade. São os tipos que o AdMob já fez declarar como coletados **e
+compartilhados** para Publicidade (**Interações com o app** e **IDs do dispositivo ou outros**): o formulário **não muda**.
+O SDK não acrescenta permissão ao manifest (conferido no relatório de merge do release, 26/12/2026).
+
 ## Resumo para conferir antes de enviar
 
 Como ficou cadastrado no Console em 21/10/2026 (8 tipos; "Outros dados de desempenho do app" **desmarcado**).

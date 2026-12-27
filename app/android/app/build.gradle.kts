@@ -42,8 +42,9 @@ android {
     // AdMob: o ID do app vai no manifest (sem ele o SDK fecha o app ao abrir). Dev: ID de teste do Google;
     // prod: ADMOB_APP_ID do config/prod.json (público, vai dentro do APK).
     val admobTeste = "ca-app-pub-3940256099942544~3347511713"
-    val admobProd = rootProject.file("../config/prod.json").takeIf { it.exists() }
-        ?.let { (groovy.json.JsonSlurper().parse(it) as Map<*, *>)["ADMOB_APP_ID"] as String? }.orEmpty()
+    fun config(flavor: String, chave: String) = rootProject.file("../config/$flavor.json").takeIf { it.exists() }
+        ?.let { (groovy.json.JsonSlurper().parse(it) as Map<*, *>)[chave] as String? }.orEmpty()
+    val admobProd = config("prod", "ADMOB_APP_ID")
     flavorDimensions += "ambiente"
     productFlavors {
         create("dev") {
@@ -52,12 +53,16 @@ android {
             manifestPlaceholders["appName"] = "Promoção DEV"
             manifestPlaceholders["linkHost"] = "promocaonamao-f08a7.web.app"
             manifestPlaceholders["admobAppId"] = admobTeste
+            manifestPlaceholders["metaAppId"] = config("dev", "META_APP_ID")
+            manifestPlaceholders["metaClientToken"] = config("dev", "META_CLIENT_TOKEN")
         }
         create("prod") {
             dimension = "ambiente"
             manifestPlaceholders["appName"] = "Promoção na Mão"
             manifestPlaceholders["linkHost"] = "www.promocaonamao.com.br"
             manifestPlaceholders["admobAppId"] = admobProd.ifEmpty { admobTeste }
+            manifestPlaceholders["metaAppId"] = config("prod", "META_APP_ID")
+            manifestPlaceholders["metaClientToken"] = config("prod", "META_CLIENT_TOKEN")
         }
     }
 

@@ -44,6 +44,10 @@ const _admobNativoIos =
     String.fromEnvironment('ADMOB_NATIVO_IOS', defaultValue: ehProd ? '' : 'ca-app-pub-3940256099942544/3986624511');
 String get admobNativo => defaultTargetPlatform == TargetPlatform.iOS ? _admobNativoIos : _admobNativoAndroid;
 
+/// SDK da Meta (features/anuncios/meta.dart): vazio = desligado. O número é público; o app nativo lê o mesmo valor e o
+/// META_CLIENT_TOKEN no build.gradle.kts (Android) e no ios.yml (iPhone).
+const metaAppId = String.fromEnvironment('META_APP_ID');
+
 /// Contatos do dev (WhatsApp ou formulário): "Anuncie aqui" e "Sugerir mercado".
 /// No dev, abrem o WhatsApp sem destinatário; no prod são obrigatórios.
 const contatoAnuncie = String.fromEnvironment('CONTATO_ANUNCIE',

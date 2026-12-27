@@ -374,6 +374,24 @@ personalizado, que paga bem menos. O app pergunta uma vez por aparelho (`app_tra
 nas outras, 1,5 s depois de abrir (a Apple ignora o pedido com o app ainda abrindo). Os espaços só pedem anúncio
 depois da resposta. Isso exige "Tracking: Yes" no rótulo de privacidade ([privacidade](loja/app-store/privacidade.md)).
 
+## SDK da Meta
+
+Diz ao Gerenciador de Anúncios da Meta quais instalações vieram dos nossos anúncios; sem isso não dá para criar campanha
+de instalação. Não mostra anúncio no app. Código: `features/anuncios/meta.dart`; pacote `facebook_app_events`.
+
+- **O que vai:** instalação e `fb_mobile_add_to_cart` ("pôs item na lista", sem produto nem mercado), com o ID de
+  publicidade e dados técnicos do aparelho. Lido no log do SDK no Android em 26/12/2026; a abertura não saiu (o registro
+  automático está desligado), e no iPhone ela pode ir.
+- **Quando liga:** Android, ao abrir; iPhone, só para quem tocou em "Permitir" na pergunta de rastreamento.
+- **Tudo automático desligado** no manifest e no `Info.plist`. O `AutoLogMetaData` tem de ficar **desligado**: ligado (o
+  padrão do SDK 19), ele manda à Meta o link que abriu o app, e o `/l/<código>` leva o código secreto da lista.
+- **Configuração:** `META_APP_ID` e `META_CLIENT_TOKEN` no `config/prod.json` (developers.facebook.com → o app →
+  Configurações → Básico e Avançado) e rodar o `cadastrar-secrets.ps1`. Sem os dois, fica desligado e o resto do app
+  segue igual. O Android lê no `build.gradle.kts`; o iPhone, na esteira `ios.yml`.
+- **iPhone:** o SDK 19 exige o Xcode 26.4, por isso a esteira usa a máquina `macos-26-intel`.
+- **Mudou o que vai para a Meta?** Mudam juntos a política (`site/src/pages/privacidade.astro`), o rótulo da Apple e a
+  segurança dos dados da Play (`docs/loja/`).
+
 ## Avisos de ofertas novas (push)
 
 **Como funciona.** O app assina, no Firebase Cloud Messaging (FCM), um **tópico** por mercado que a pessoa

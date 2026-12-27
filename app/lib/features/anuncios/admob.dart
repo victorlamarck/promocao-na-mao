@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../core/config.dart';
+import 'meta.dart';
 
 // Celular: o AdSense não roda em app; a rede do Google aqui é o AdMob (mesmos anunciantes e pagamento).
 bool get _celular => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
@@ -26,6 +27,7 @@ void iniciarAdsense({Future<void>? depoisDe}) {
   () async {
     try {
       if (defaultTargetPlatform == TargetPlatform.iOS) await _perguntarRastreamento(depoisDe);
+      iniciarMeta(); // sem await: o anúncio não espera a Meta
       await MobileAds.instance.initialize();
     } catch (_) {
       // sem AdMob: o espaço mostra a reserva ("Anuncie aqui") quando o anúncio falhar

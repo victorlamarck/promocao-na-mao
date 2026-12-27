@@ -1,3 +1,8 @@
+v 0.14.2
+
+- Ajustes internos para mais gente de Valadares conhecer o app
+_______________________________________________________________________________________________________________________
+
 v 0.14.1
 
 - Pôs na lista? O app pergunta se você quer aviso na próxima oferta
